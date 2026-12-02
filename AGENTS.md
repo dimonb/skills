@@ -131,6 +131,9 @@ runtime and its `shipit` invocation: Codex launches Codex with `$shipit`, while 
 Claude Code with `/shipit`. It launches nothing else, so it is useless without `shipit`. In Claude
 Code that dependency is declared in its manifest (`"dependencies": ["shipit"]`, which the CLI
 resolves); **Codex has no equivalent field**, so there it holds only because the docs say so.
+No gate check reads that `dependencies` value against the marketplace either, so a rename that
+misses it stays green until a real `claude plugin install shipyard@…` fails: it is kept by
+judgement.
 
 The **escalation mailbox** lives in the shared git directory, at `.git/ship-escalations/`, so
 the same path resolves from the main worktree and from every child worktree, and it is never
