@@ -75,20 +75,29 @@ codex plugin marketplace remove dimonb-skills
 
 `shipit` was called `ship` until Claude Code gained a built-in `/ship` skill of its own, and a
 bare `/ship` became ambiguous. The marketplace no longer offers `ship`, so an install of it does
-not update to `shipit` by itself: add the new plugin, and remove the old one once nothing uses it.
+not turn into `shipit` by itself. Three steps, in this order:
 
-**If a `shipyard` fleet is running, add `shipit` now and remove `ship` only after it drains.** A
-child launched before the upgrade was told to invoke `/ship` (or `$ship`) and invokes it again on a
-re-wake, a restart or a release. Once `ship` is uninstalled, in Claude Code that name can reach the
-built-in `/ship` instead of this pipeline. A child launched after the upgrade runs `/shipit` (or
-`$shipit`). The mailbox and the `ship-<slot>` terminals and worktrees kept their names, so the
-parent's monitor reads both kinds.
+1. **Refresh the marketplace, add `shipit`, and update `shipyard`** — together, before launching
+   anything new. A `shipyard` older than 0.12.0 still launches every child with `/ship`, whatever
+   else is installed; from 0.12.0 it launches `/shipit` (or `$shipit`).
+2. **Let slots launched before step 1 finish.** Such a child was told to invoke `/ship` (or
+   `$ship`) and invokes it again on a re-wake, a restart or a release. The mailbox and the
+   `ship-<slot>` terminals and worktrees kept their names, so the parent's monitor reads old and
+   new slots alike.
+3. **Then remove `ship`.** Removed earlier, a leftover `/ship` in Claude Code can reach the
+   built-in skill instead of this pipeline.
 
 ```bash
-claude plugin install shipit@dimonb-skills     # now
-codex  plugin add     shipit@dimonb-skills
+# 1
+claude plugin marketplace update dimonb-skills
+claude plugin install shipit@dimonb-skills
+claude plugin update shipyard@dimonb-skills
+codex  plugin marketplace upgrade
+codex  plugin add shipit@dimonb-skills
+codex  plugin add shipyard@dimonb-skills      # again, from the refreshed snapshot
 
-claude plugin uninstall ship@dimonb-skills     # once no slot launched before the upgrade is left
+# 3, once no slot launched before step 1 is left
+claude plugin uninstall ship@dimonb-skills
 codex  plugin remove    ship@dimonb-skills
 ```
 
