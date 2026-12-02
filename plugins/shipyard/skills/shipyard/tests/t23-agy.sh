@@ -42,7 +42,7 @@ dry_launch() { # <repo> -> output, then "rc=<n>"
            SHIPYARD_DRY=1 bash "$SKILL_DIR/shipyard-launch.sh" '#42' 2>&1 ) || rc=$?
   printf '%s\nrc=%s\n' "$out" "$rc"
 }
-new_repo() { # <dir> [with-ship]
+new_repo() { # <dir> [with-shipit]
   git init -q "$1"
   if [ -n "${2:-}" ]; then
     mkdir -p "$1/.agents/skills/shipit"; printf -- '---\nname: shipit\n---\n' >"$1/.agents/skills/shipit/SKILL.md"
@@ -53,7 +53,7 @@ new_repo() { # <dir> [with-ship]
 
 new_repo "$TMP/noship"
 out=$(dry_launch "$TMP/noship")
-ok "a repo where agy finds no ship skill refuses the launch" 1 "$(rc_of "$out")"
+ok "a repo where agy finds no shipit skill refuses the launch" 1 "$(rc_of "$out")"
 ok "...naming where agy looks"          yes "$(has "$out" '.agents/skills/')"
 ok "...before any launcher is written"  no  "$([ -e "$TMP/noship/.git/ship-escalations/launch-42.sh" ] && echo yes || echo no)"
 

@@ -206,7 +206,7 @@ nothing more. It is read at launch, printed on the launch line as `effort: <leve
 means no flag, and says so on stderr. A Codex or agy child gets no `--effort` from shipyard at all, so
 with the override set the line reads `effort: runtime default (ship decides;
 SHIPYARD_EFFORT=<level> is not passed to a codex child)` rather than recording a level the child
-was never given. Shipit flags you type (`effort <level>` among them) go through verbatim because
+was never given. The `shipit` flags you type (`effort <level>` among them) go through verbatim because
 they are your words, not shipyard's.
 
 ## A slot
@@ -221,7 +221,7 @@ text slot gets a `-2` suffix.
 
 ## Step 0. `/shipyard` with no arguments — supervise what is already running
 
-Shipit has no "inbox" (work comes from a human, not from the forge), so the no-argument
+`shipit` has no "inbox" (work comes from a human, not from the forge), so the no-argument
 mode launches nothing: `bash <SKILL>/shipyard-report.sh` with no arguments finds every
 `ship-*` terminal in the container by itself. Then go to Step 2 (same monitor, no slot
 list in the command).
@@ -496,7 +496,7 @@ about ten minutes only at that knob's default with a small fleet. Do not re-deri
 a number written here — if you set the knob, or run many slots, the tick grows by the knob's value
 per live slot, and you shorten the `sleep` yourself if the cadence matters.
 
-`--only-changed` is what makes this monitor liveable. Shipit spends much of its life parked
+`--only-changed` is what makes this monitor liveable. `shipit` spends much of its life parked
 in `⏸ idle/wait` on a pipeline or a self-review round, so without it the loop emits the
 same table every 10 minutes for hours and the real events drown in it. With it the tick
 is silent until the MR state, the pipeline stage, the escalation count, the MR number, the

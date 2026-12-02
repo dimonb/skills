@@ -82,9 +82,12 @@ claude plugin uninstall ship@dimonb-skills && claude plugin install shipit@dimon
 codex  plugin remove    ship@dimonb-skills && codex  plugin add     shipit@dimonb-skills
 ```
 
-A `shipyard` fleet launched before the upgrade keeps running: its mailbox and its `ship-<slot>`
-terminals and worktrees kept their names. A child started before it already runs the old skill,
-and one started after it runs `/shipit` (or `$shipit`).
+**Let a running `shipyard` fleet drain first.** A child launched before the upgrade was told to
+invoke `/ship` (or `$ship`) and invokes it again on a re-wake, a restart or a release. Once `ship`
+is uninstalled, in Claude Code that name can reach the built-in `/ship` instead of this pipeline.
+So either wait until every slot has finished, or keep `ship` installed until then. A child
+launched after the upgrade runs `/shipit` (or `$shipit`). The mailbox and the `ship-<slot>`
+terminals and worktrees kept their names, so the parent's monitor reads both kinds.
 
 ## Install from a local clone
 

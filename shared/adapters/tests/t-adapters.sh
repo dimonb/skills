@@ -239,8 +239,8 @@ for phrase in "--dangerously-skip-permissions" "file-access prompt" "always" "as
 done
 case "$agy_note" in *council*) ok "the agy note names no caller (rule zero)" yes no ;;
                     *)         ok "the agy note names no caller (rule zero)" yes yes ;; esac
-ok "claude invokes a skill with a slash" '/shipit'     "$(adp_skill_ref claude shipit)"
-ok "codex invokes a skill with a dollar" '$shipit'     "$(adp_skill_ref codex shipit)"
+ok "claude invokes a skill with a slash" '/shipit'   "$(adp_skill_ref claude shipit)"
+ok "codex invokes a skill with a dollar" '$shipit'   "$(adp_skill_ref codex shipit)"
 ok "claude, the other skill"             '/shipyard' "$(adp_skill_ref claude shipyard)"
 ok "codex, the other skill"              '$shipyard' "$(adp_skill_ref codex shipyard)"
 # agy's slash form is from a capture (see adp_skill_ref). A kind with no established syntax still

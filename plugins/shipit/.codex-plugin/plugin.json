@@ -32,9 +32,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Shipit issue #42 through the pipeline",
+      "Drive issue #42 through the pipeline with shipit",
       "Continue the pull request for this branch",
-      "Shipit: add a typing indicator to the chat view"
+      "Use shipit to add a typing indicator to the chat view"
     ]
   }
 }

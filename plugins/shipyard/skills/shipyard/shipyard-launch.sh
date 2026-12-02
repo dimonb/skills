@@ -78,7 +78,7 @@ shipyard_backend_check || exit 1
 BACKEND=$(shipyard_backend)
 KIND=$(shipyard_container_kind)
 
-# --- slot + /shipit target -------------------------------------------------------
+# --- slot + /shipit target -----------------------------------------------------
 if [[ "$ARG" =~ ^[0-9]+$ ]]; then
   SLOT="$ARG"; TARGET="$ARG"; NUMERIC=1
 elif [[ "$ARG" =~ ^[!#]([0-9]+)$ ]]; then
