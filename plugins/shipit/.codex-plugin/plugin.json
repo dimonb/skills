@@ -1,15 +1,16 @@
 {
-  "name": "ship",
-  "version": "0.5.0",
+  "name": "shipit",
+  "version": "0.6.0",
   "description": "Drive one change end-to-end through a repo's pipeline — issue, spec, implementation, its own review passes, hand-off or merge — on GitHub or GitLab. Self-driven: every review pass runs as read-only subagents with adversarial verification, and nothing waits on an external reviewer.",
   "author": {
     "name": "dimonb",
     "url": "https://github.com/dimonb"
   },
-  "homepage": "https://github.com/dimonb/skills/tree/main/plugins/ship",
+  "homepage": "https://github.com/dimonb/skills/tree/main/plugins/shipit",
   "repository": "https://github.com/dimonb/skills",
   "license": "MIT",
   "keywords": [
+    "shipit",
     "ship",
     "pipeline",
     "github",
@@ -21,7 +22,7 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "ship",
+    "displayName": "shipit",
     "shortDescription": "Drive one change to a merge-ready PR/MR",
     "longDescription": "Takes one piece of work from an idea or a half-done pull/merge request to a merge-ready change, in one session. Reviews its own work with read-only subagents across parallel axes, adversarially verifies every blocking finding, and fixes what survives within a bounded round budget. Works on GitHub and GitLab, and discovers the repo's own branch naming, check commands, spec tooling and merge policy instead of assuming any.",
     "developerName": "dimonb",
@@ -31,9 +32,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Ship issue #42 through the pipeline",
+      "Drive issue #42 through the pipeline with shipit",
       "Continue the pull request for this branch",
-      "Ship: add a typing indicator to the chat view"
+      "Use shipit to add a typing indicator to the chat view"
     ]
   }
 }

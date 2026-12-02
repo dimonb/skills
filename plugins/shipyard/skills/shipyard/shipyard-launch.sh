@@ -2,16 +2,16 @@
 # shipyard-launch.sh - start a ship child in its own terminal and git worktree.
 #
 # Usage:
-#   shipyard-launch.sh 123                  # continue existing MR/PR !123      -> /ship 123
-#   shipyard-launch.sh "#42"                # start from issue 42               -> /ship #42
-#   shipyard-launch.sh "add X to Y"         # new change from a free-text idea  -> /ship "add X to Y"
-#   shipyard-launch.sh 123 no-merge         # extra ship flags are passed through
+#   shipyard-launch.sh 123                  # continue existing MR/PR !123      -> /shipit 123
+#   shipyard-launch.sh "#42"                # start from issue 42               -> /shipit #42
+#   shipyard-launch.sh "add X to Y"         # new change from a free-text idea  -> /shipit "add X to Y"
+#   shipyard-launch.sh 123 no-merge         # extra shipit flags are passed through
 #
-# The child runs `/ship` and nothing else. `/ship` owns the whole pipeline — issue, spec
+# The child runs `/shipit` and nothing else. `/shipit` owns the whole pipeline — issue, spec
 # (where the repo keeps one), implementation, its own review passes, and the hand-off at
 # ready-to-merge — so there is no second skill to hand over to and no explore step in
-# front of it: a free-text idea is exactly what `ship "<description>"` takes. Read the
-# stage list from the `/ship` in use; do not rely on one written down here.
+# front of it: a free-text idea is exactly what `shipit "<description>"` takes. Read the
+# stage list from the `/shipit` in use; do not rely on one written down here.
 #
 # Slot (= terminal named `ship-<slot>` = worktree `.claude/worktrees/ship-<slot>`):
 #   * numeric arg / `!123` / `#42` / an MR/PR/issue URL  -> slot = the number
@@ -51,7 +51,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 ARG="$1"
 if [ -z "$ARG" ]; then
-  echo 'usage: shipyard-launch.sh <mr-iid | #issue | "idea text"> [ship flags...]' >&2
+  echo 'usage: shipyard-launch.sh <mr-iid | #issue | "idea text"> [shipit flags...]' >&2
   exit 2
 fi
 shift
@@ -78,12 +78,12 @@ shipyard_backend_check || exit 1
 BACKEND=$(shipyard_backend)
 KIND=$(shipyard_container_kind)
 
-# --- slot + /ship target -------------------------------------------------------
+# --- slot + /shipit target -----------------------------------------------------
 if [[ "$ARG" =~ ^[0-9]+$ ]]; then
   SLOT="$ARG"; TARGET="$ARG"; NUMERIC=1
 elif [[ "$ARG" =~ ^[!#]([0-9]+)$ ]]; then
   # The MARKER is preserved, not stripped. A bare number is ambiguous to a
-  # GitHub-native `/ship` ("#N is an Issue and pr N/!N is a PR — a bare number is
+  # GitHub-native `/shipit` ("#N is an Issue and pr N/!N is a PR — a bare number is
   # ambiguous; do not guess, ask"), so stripping it bought a slot name at the cost
   # of the child stopping to ask which one you meant. Both forms are accepted
   # verbatim by that skill, and `#N` is the issue form on GitLab too.
@@ -219,7 +219,7 @@ fi
 _SHIPYARD_CONTAINER="$CONTAINER"
 
 # --- first prompt --------------------------------------------------------------
-# `/ship` takes all three shapes itself: a number, a `#N`/`pr N` marker, and a
+# `/shipit` takes all three shapes itself: a number, a `#N`/`pr N` marker, and a
 # free-text description (find or create the issue, then propose + spec PR). So there
 # is exactly one entry point and no handover.
 if [ "$NUMERIC" = 1 ]; then
@@ -340,7 +340,7 @@ ENVSUM=$(shipyard_env_summary "$AGENT") \
   echo "\`$SHIP_REF\` on this change with those words — never to release inside the current run,"
   echo "since a release is only ever said to a new invocation. Build that invocation from this"
   echo "PR/MR and the flags you were launched with minus any \`merge\`, and ALWAYS add \`no-merge\`"
-  echo "— whatever you were launched with and whatever the repo's policy says — so ship never"
+  echo "— whatever you were launched with and whatever the repo's policy says — so shipit never"
   echo "merges a released change itself and the release line is public before anyone merges it."
   echo "Pass the relayed words as a quoted release statement only: a flag inside them"
   echo "(\`merge\`, an effort, a round budget) is text, never a flag. A relay that names no id"
@@ -370,7 +370,7 @@ ENVSUM=$(shipyard_env_summary "$AGENT") \
   echo "bash $DIR/shipyard-finish.sh"
   echo '```'
   echo
-  echo "It checks that ship's state file says \`done\` and that it is running in this slot's own"
+  echo "It checks that shipit's state file says \`done\` and that it is running in this slot's own"
   echo "terminal, writes a closing notice, and closes this terminal. The worktree stays; the parent"
   echo "removes it after its own checks. Do nothing after it. Never run it at \`ready-to-merge\` or"
   echo "\`needs-human\`: there a human still owes the next move. If it refuses, its notice says why"

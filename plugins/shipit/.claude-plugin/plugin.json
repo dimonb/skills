@@ -1,15 +1,16 @@
 {
-  "name": "ship",
-  "version": "0.5.0",
+  "name": "shipit",
+  "version": "0.6.0",
   "description": "Drive one change end-to-end through a repo's pipeline — issue, spec, implementation, its own review passes, hand-off or merge — on GitHub or GitLab. Self-driven: every review pass runs as read-only subagents with adversarial verification, and nothing waits on an external reviewer.",
   "author": {
     "name": "dimonb",
     "url": "https://github.com/dimonb"
   },
-  "homepage": "https://github.com/dimonb/skills/tree/main/plugins/ship",
+  "homepage": "https://github.com/dimonb/skills/tree/main/plugins/shipit",
   "repository": "https://github.com/dimonb/skills",
   "license": "MIT",
   "keywords": [
+    "shipit",
     "ship",
     "pipeline",
     "github",

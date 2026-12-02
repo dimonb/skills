@@ -1,7 +1,7 @@
 {
   "name": "shipyard",
-  "version": "0.11.0",
-  "description": "Run the repo's ship skill in background terminals, using the same agent runtime as the parent session, with fleet monitoring, escalations, and automatic Codex parent continuity after transient model-capacity stops. Requires the ship skill; it launches nothing else.",
+  "version": "0.12.0",
+  "description": "Run the repo's shipit skill in background terminals, using the same agent runtime as the parent session, with fleet monitoring, escalations, and automatic Codex parent continuity after transient model-capacity stops. Requires the shipit skill; it launches nothing else.",
   "author": {
     "name": "dimonb",
     "url": "https://github.com/dimonb"
@@ -11,7 +11,7 @@
   "license": "MIT",
   "keywords": [
     "shipyard",
-    "ship",
+    "shipit",
     "fleet",
     "tmux",
     "agterm",
@@ -22,8 +22,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "shipyard",
-    "shortDescription": "Supervise a fleet of background ship sessions",
-    "longDescription": "A shipyard is where many ships are built at once. It launches the repo's own ship skill with a child agent matching the parent runtime, in one background terminal and git worktree per change. It reports status, watches for children that have stalled or run out of context, carries every escalation back to the parent session, and keeps a Codex parent supervising after transient model-capacity stops. Requires the ship skill in the repo.",
+    "shortDescription": "Supervise a fleet of background shipit sessions",
+    "longDescription": "A shipyard is where many ships are built at once. It launches the repo's own shipit skill with a child agent matching the parent runtime, in one background terminal and git worktree per change. It reports status, watches for children that have stalled or run out of context, carries every escalation back to the parent session, and keeps a Codex parent supervising after transient model-capacity stops. Requires the shipit skill in the repo.",
     "developerName": "dimonb",
     "category": "Developer Tools",
     "capabilities": [
@@ -32,8 +32,8 @@
     ],
     "defaultPrompt": [
       "Ship issues 108 and 104 in parallel",
-      "Show me the status of the running ship sessions",
-      "Start a ship session for this idea"
+      "Show me the status of the running shipit sessions",
+      "Start a shipit session for this idea"
     ]
   }
 }

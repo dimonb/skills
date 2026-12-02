@@ -47,7 +47,7 @@ def classify(paths):
             result.update(dict.fromkeys(SUITES + ('floor',), True))
             continue
         matched = False
-        for plugin in ('ship', 'shipyard', 'council'):
+        for plugin in ('shipit', 'shipyard', 'council'):
             if path.startswith('plugins/' + plugin + '/'):
                 matched = True
                 if path == 'plugins/' + plugin + '/README.md' or path in (
@@ -55,8 +55,8 @@ def classify(paths):
                     f'plugins/{plugin}/.codex-plugin/plugin.json'):
                     break
                 # adapters/t-callers executes council and shipyard launchers.
-                # ship's protocol is consumed by both operational plugins.
-                targets = ('shipyard', 'council', 'adapters') if plugin == 'ship' else (plugin, 'adapters')
+                # shipit's protocol is consumed by both operational plugins.
+                targets = ('shipyard', 'council', 'adapters') if plugin == 'shipit' else (plugin, 'adapters')
                 for target in targets:
                     result[target] = True
                 result['floor'] = True

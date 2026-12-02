@@ -1,4 +1,4 @@
-# forge-github — GitHub mechanics for `ship`
+# forge-github — GitHub mechanics for `shipit`
 
 Read this file **only** when §2.1 of `SKILL.md` detected a GitHub remote. It holds the CLI
 mechanics and the GitHub-specific traps; the pipeline, the review engine and the guardrails
@@ -253,13 +253,13 @@ gh api "repos/$REPO/pulls/N/reviews" --jq '.[] | {user: .user.login, state}'
 ```
 
 Paginate fully; skip resolved threads. **Do not skip an outdated one**: `isOutdated` only means a
-push moved the lines under it, and that push may be ship's own, so an unresolved outdated thread
+push moved the lines under it, and that push may be shipit's own, so an unresolved outdated thread
 still counts until the person who opened it resolves it (core §8). Filter out `[bot]` authors when counting a
 person's threads — a bot comment is not a person waiting on an answer. **Filter out nothing
-else by author**: a comment is ship's own record only when its `user.login` is `$ME` AND its
-first line is a ship marker (core §5.9, §8). A comment from `$ME` without one is a person's
-input — the solo maintainer running ship under their own login — and so is every thread, since
-ship opens none.
+else by author**: a comment is shipit's own record only when its `user.login` is `$ME` AND its
+first line is a `ship-review` marker (core §5.9, §8). A comment from `$ME` without one is a person's
+input — the solo maintainer running shipit under their own login — and so is every thread, since
+shipit opens none.
 
 ## 7. Checks
 
@@ -278,10 +278,10 @@ Poll until nothing is `PENDING`, `QUEUED` or `IN_PROGRESS`.
   `Repository not found`, which reads like a typo in the URL.
 - **A set `GITHUB_TOKEN` silently overrides the logged-in account.** §1.
 - **There will never be a formal approval.** GitHub forbids approving your own PR, and any
-  review pass ship runs is under the SAME account it pushes from, so an approved state can
+  review pass shipit runs is under the SAME account it pushes from, so an approved state can
   never arrive. **Waiting for `reviewDecision == APPROVED` is an infinite wait.** The gate is
   a completed review pass with its findings addressed (core §10). Read `reviewDecision` only
-  to notice a *human* review, never as ship's own gate.
+  to notice a *human* review, never as shipit's own gate.
 - **Never detect a review by authorship.** Because reviewer and author share one identity,
   any check keyed on `author != <you>` — or a "wait for someone else's comment" heuristic —
   excludes the very reviewer it waits for. Detect our own records by their hidden marker as the

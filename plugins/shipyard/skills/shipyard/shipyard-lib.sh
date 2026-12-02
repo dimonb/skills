@@ -311,7 +311,7 @@ shipyard_wait_state() {
 # CLAUDE_HOME / CLAUDE_CONFIG_DIR are exactly that: they select the config dir, hence
 # the skills, settings and memory the child sees. A parent running under a non-default
 # one (e.g. a per-project config dir) that lets the child fall back to the profile default
-# gets a child with different skills — including, possibly, no `/ship` at all.
+# gets a child with different skills — including, possibly, no `/shipit` at all.
 #
 # Per-session variables go the other way: they must be SCRUBBED. Handing a child the
 # parent's CLAUDE_CODE_MESSAGING_SOCKET/TOKEN points it at the parent's IPC channel.

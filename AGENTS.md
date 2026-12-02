@@ -62,7 +62,7 @@ nothing else gates it. There is no per-change spec tool, design doc, or proposal
 must clear before its diff is reviewed. Design discussion for one change belongs in its issue and
 PR description, next to the thing it describes, and the independent adversarial review happens
 wholly in the passes over the diff (a scope axis checks the change against what the issue asked).
-This is deliberate for a repo of markdown and shell, and the bundled `ship` skill discovers and
+This is deliberate for a repo of markdown and shell, and the bundled `shipit` skill discovers and
 adapts to it.
 
 **GSD for the arc across changes.** A multi-change effort — a refactor spanning many PRs — is
@@ -121,23 +121,28 @@ catches the names.
 
 ## The two skills, and how they relate
 
-**`ship`** drives one change end to end: issue, branch, implementation, its own review
+**`shipit`** drives one change end to end: issue, branch, implementation, its own review
 battery, hand-off. It works on GitHub or GitLab and discovers the repo it is pointed at
 rather than assuming one.
 
-**`shipyard`** runs a fleet of `ship` sessions — one background terminal and one git worktree
+**`shipyard`** runs a fleet of `shipit` sessions — one background terminal and one git worktree
 per change — and carries their escalations back to the human. It launches the matching child
-runtime and its `ship` invocation: Codex launches Codex with `$ship`, while Claude Code launches
-Claude Code with `/ship`. It launches nothing else, so it is useless without `ship`. In Claude
-Code that dependency is declared in its manifest (`"dependencies": ["ship"]`, which the CLI
+runtime and its `shipit` invocation: Codex launches Codex with `$shipit`, while Claude Code launches
+Claude Code with `/shipit`. It launches nothing else, so it is useless without `shipit`. In Claude
+Code that dependency is declared in its manifest (`"dependencies": ["shipit"]`, which the CLI
 resolves); **Codex has no equivalent field**, so there it holds only because the docs say so.
+No gate check reads that `dependencies` value against the marketplace either, so a rename that
+misses it stays green until a real `claude plugin install shipyard@…` fails: it is kept by
+judgement.
 
 The **escalation mailbox** lives in the shared git directory, at `.git/ship-escalations/`, so
 the same path resolves from the main worktree and from every child worktree, and it is never
 committed. That directory and the `ship-<slot>` terminal and worktree prefix kept their names
-through the `sh` → `shipyard` rename **on purpose**: they are the protocol between a watcher
-and a `/ship` child, not this skill's own surface, and renaming either would orphan the
-mailbox of a run already in flight.
+through the `sh` → `shipyard` rename and the `ship` → `shipit` rename **on purpose**: they are
+the protocol between a watcher and a `/shipit` child, not either skill's own surface, and
+renaming either would orphan the mailbox of a run already in flight. The same holds for the
+`ship-review` marker that opens every comment `shipit` posts on a PR/MR: renaming it would make
+every record an earlier run posted read as a person's comment, which holds the change.
 
 ## The shared engine, and how thin the skills stay
 
@@ -168,7 +173,7 @@ Three failure modes this has actually produced, kept because each cost a decisio
   seam where the constant lives, so the parameter arrives on the day it means something. "Shared"
   and "lightweight" are the same instruction, not a trade.
 
-A module reached by only one skill is not wrong — `ship`'s own machinery is nobody else's — but
+A module reached by only one skill is not wrong — `shipit`'s own machinery is nobody else's — but
 it stops being defensible the moment the other skill grows the same need.
 
 ## Reading a child's screen: anchor on chrome, never on anything it can type
@@ -266,7 +271,7 @@ One change is one issue, one branch, one pull request:
 issue -> branch -> PR -> the review battery over the diff -> ready-to-merge -> a human merges
 ```
 
-The review battery is `ship`'s own: read-only subagents on parallel axes, every blocking
+The review battery is `shipit`'s own: read-only subagents on parallel axes, every blocking
 finding put to a skeptic that tries to refute it, and a bounded number of fix rounds. Nothing
 external clears a stage, and no stage waits on an actor nobody starts. What ends a change is a
 **human merging it** — a clean self-review is a better first pair of eyes, never a second one.
@@ -392,7 +397,7 @@ rather than only in `test:` is one `scripts/check-test.sh` probe per suite (the 
 by hand with the suite; nothing checks that a new shared suite got one. CI always runs the static gate directly (`bash scripts/check.sh`), not `make check`,
 which would execute the shared suites even for prose-only changes. `scripts/ci_paths.py`
 selects runtime suites from the full PR merge-base diff or push before/after range:
-shared changes run all runtime suites, operational ship/shipyard/council content includes
+shared changes run all runtime suites, operational shipit/shipyard/council content includes
 markdown protocols and adapter integration callers, and unknown paths/history plus CI or
 gate infrastructure changes run full coverage. Generic README and api-design prose and
 manifests need static validation without unrelated runtime suites. The classifier's Python
@@ -506,7 +511,7 @@ not under a feeling.
 
 **First, the thing that is not a deviation at all.** If a human is reachable, ask. The owner saying
 "commit it directly" about one change is an instruction, not an exception, and it moves nothing for
-the next change. This section is for the unattended case — a `ship` child with nobody in its
+the next change. This section is for the unattended case — a `shipit` child with nobody in its
 terminal, a scheduled run, a session that would otherwise stall waiting for an answer nobody is
 coming to give. Where escalating is possible, escalating beats deviating, every time.
 

@@ -503,7 +503,7 @@ autodown_consider() {
   #
   # The state is stable, not a race: `shipyard-ask.sh` leaves `status: pending` when it TIMES
   # OUT, the launcher tells the child in as many words to carry on past a `PENDING:` reply, and
-  # nothing but an operator answering ever clears the record — ship's own plugin has no
+  # nothing but an operator answering ever clears the record — shipit's own plugin has no
   # reference to the mailbox at all, so its stage can reach `ready-to-merge` with a question
   # still open. (A parseable `notice` does not count: it owes nobody an answer — see
   # slot_unsettled.)
@@ -921,7 +921,7 @@ slot_launch_epoch() {
 #
 # ONLY A NUMBER IS AN ANSWER, and that test lives HERE, at the single exit, rather than in the arm
 # that happens to have prompted it. Every arm can yield junk: `.pr_number` is hand-authored JSON
-# (§2.8 of ship now has a child write it at DISCOVERY, before any PR exists, so `"TBD"`/`"pending"`
+# (§2.8 of shipit now has a child write it at DISCOVERY, before any PR exists, so `"TBD"`/`"pending"`
 # is a plausible value where the field used to be written by a run that already held the integer);
 # `sed` passes non-matching input through, so an `MR-<slug>.json` basename returns the slug; and a
 # CLI that is unauthenticated or pointed at the wrong forge can put prose on stdout. Any of those
@@ -1432,7 +1432,7 @@ for slot in "${SLOTS[@]}"; do
   # A LIVE TERMINAL IS IN FLIGHT, whatever the forge says. `merged` means one MR
   # ended, not that the child did. THE EXAMPLE THIS USED TO GIVE — a ship session that
   # lands a spec change and then outlives its first MR — COULD NOT BE ESTABLISHED
-  # against the ship in this repo, and is left out rather than repeated: that skill's
+  # against the shipit in this repo, and is left out rather than repeated: that skill's
   # own synopsis says "one branch + one PR/MR per change", §7.B opens a single PR/MR
   # for the whole change, §7.F folds the archive into the SAME one, and AGENTS.md's law
   # is "one issue, one branch, one pull request". What the rule actually rests on is

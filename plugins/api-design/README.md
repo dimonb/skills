@@ -16,4 +16,4 @@ codex plugin add api-design@dimonb-skills
 
 Ask to design an API, evolve a contract or review a change for compatibility. The skill loads detailed references as needed. It produces concrete contracts, consumer workflows and failure/recovery decisions; it does not require a CLI or network access to read its bundled guidance.
 
-The plugin is independent of ship, shipyard and council. See [provenance](skills/api-design/references/provenance.md) and [MIT license](LICENSE). The book is linked, not bundled. This adaptation is not an endorsement by the original author.
+The plugin is independent of shipit, shipyard and council. See [provenance](skills/api-design/references/provenance.md) and [MIT license](LICENSE). The book is linked, not bundled. This adaptation is not an endorsement by the original author.

@@ -33,7 +33,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-CORE=plugins/ship/skills/ship/SKILL.md
+CORE=plugins/shipit/skills/shipit/SKILL.md
 TESTS_DIR=plugins/council/skills/council/tests
 RUNNER=$TESTS_DIR/run-all.sh
 # The Makefile is guarded like the rest: check 12's probes mutate it (they delete a suite's
@@ -64,9 +64,9 @@ NONASCII=$(printf '_probe-n\303\266n')
 # names any it finds as this file's own leftovers rather than as a repository violation (#136).
 PROBE_FILES=(
   docs/_probe.md docs/stray .claude/skills/_probe-local
-  plugins/ship/skills/_probe-skill .claude/skills/_probe-skill .agents/skills/_probe-skill
-  .claude/skills/_probe-tracked plugins/ship/skills/_probe-pkg plugins/ship/skills/ship/_probe.sh
-  ".claude/skills/$NONASCII" ".agents/skills/$NONASCII" "plugins/ship/skills/$NONASCII"
+  plugins/shipit/skills/_probe-skill .claude/skills/_probe-skill .agents/skills/_probe-skill
+  .claude/skills/_probe-tracked plugins/shipit/skills/_probe-pkg plugins/shipit/skills/shipit/_probe.sh
+  ".claude/skills/$NONASCII" ".agents/skills/$NONASCII" "plugins/shipit/skills/$NONASCII"
   plugins/hollow
   "$TESTS_DIR/t99-probe.sh" "$TESTS_DIR/t98-unregistered.sh" "$TESTS_DIR/nested"
   shared/driver/tests/_probe-unreg.sh plugins/shipyard/skills/shipyard/tests/_probe-unreg.sh
@@ -75,8 +75,8 @@ PROBE_FILES=(
   shared/knobs/tests/_probe-unreg.sh shared/canary/tests/_probe-unreg.sh
   plugins/shipyard/skills/shipyard/tests/t1-probe-dup.sh "$TESTS_DIR/t1z-probe.sh"
   plugins/_probe-scratch plugins/_probe-scratch-empty
-  plugins/ship/skills/ship/references/_probe-scratch plugins/ship/skills/ship/references/_probe-dangling.md
-  plugins/ship/skills/ship/references/_probe-ignored.md
+  plugins/shipit/skills/shipit/references/_probe-scratch plugins/shipit/skills/shipit/references/_probe-dangling.md
+  plugins/shipit/skills/shipit/references/_probe-ignored.md
   plugins/_probe-link
   # No probe writes this any more (#58); a run of the version before, killed inside 36g, did, and
   # listing it keeps that one leftover named and recoverable rather than a bare `BASELINE DIRTY`.
@@ -107,7 +107,7 @@ restore() {
   git checkout -- $GUARDED 2>/dev/null || true
   # Only the entries this test replaces, never a whole directory.
   for s in .claude/skills .agents/skills; do
-    rm -rf "$s/ship" "$s/shipyard" 2>/dev/null || true
+    rm -rf "$s/shipit" "$s/shipyard" 2>/dev/null || true
   done
   # shellcheck disable=SC2086
   git checkout -- $GUARDED 2>/dev/null || true
@@ -301,48 +301,48 @@ expect_fail "broken shell syntax"
 git checkout -- plugins/shipyard/skills/shipyard/shipyard-lib.sh
 
 # 2 — a skill's frontmatter name disagrees with its directory
-perl -pi -e 's/^name: ship$/name: shipp/' "$CORE"
+perl -pi -e 's/^name: shipit$/name: shipitt/' "$CORE"
 expect_fail "skill name != directory"
 git checkout -- "$CORE"
 
 # 3a — one of the two plugin manifests is missing
-rm plugins/ship/.codex-plugin/plugin.json
+rm plugins/shipit/.codex-plugin/plugin.json
 # Pinned (#58): with the guard's `continue` gone, the JSON arm below reds on the same file.
-expect_fail "missing .codex-plugin manifest" "missing manifest: plugins/ship/.codex-plugin/plugin.json"
-git checkout -- plugins/ship/.codex-plugin/plugin.json
+expect_fail "missing .codex-plugin manifest" "missing manifest: plugins/shipit/.codex-plugin/plugin.json"
+git checkout -- plugins/shipit/.codex-plugin/plugin.json
 
 # 3b — a manifest's name disagrees with its directory
-perl -pi -e 's/"name": "ship"/"name": "shipx"/' plugins/ship/.claude-plugin/plugin.json
-expect_fail "manifest name != directory" "manifest name 'shipx' != directory 'ship'"
-git checkout -- plugins/ship/.claude-plugin/plugin.json
+perl -pi -e 's/"name": "shipit"/"name": "shipx"/' plugins/shipit/.claude-plugin/plugin.json
+expect_fail "manifest name != directory" "manifest name 'shipx' != directory 'shipit'"
+git checkout -- plugins/shipit/.claude-plugin/plugin.json
 
 # 3c — invalid JSON
-printf 'oops' >> plugins/ship/.claude-plugin/plugin.json
+printf 'oops' >> plugins/shipit/.claude-plugin/plugin.json
 # Pinned (#58): with the guard's `continue` gone, the name arm reds on the same file.
-expect_fail "invalid JSON in a plugin manifest" "invalid JSON: plugins/ship/.claude-plugin/plugin.json"
-git checkout -- plugins/ship/.claude-plugin/plugin.json
+expect_fail "invalid JSON in a plugin manifest" "invalid JSON: plugins/shipit/.claude-plugin/plugin.json"
+git checkout -- plugins/shipit/.claude-plugin/plugin.json
 
 # 3d — the two manifests of one plugin declare different versions (#20), and one declares none.
 # Pinned: nothing else in check 3 reads the version, but a pin is what says which arm fired.
-perl -pi -e 's/"version": "[^"]*"/"version": "99.0.0"/' plugins/ship/.codex-plugin/plugin.json
+perl -pi -e 's/"version": "[^"]*"/"version": "99.0.0"/' plugins/shipit/.codex-plugin/plugin.json
 expect_fail "the two manifests of a plugin carry different versions" \
-  "the two manifests of plugin 'ship' carry different versions"
-git checkout -- plugins/ship/.codex-plugin/plugin.json
-perl -ni -e 'print unless /"version":/' plugins/ship/.claude-plugin/plugin.json
+  "the two manifests of plugin 'shipit' carry different versions"
+git checkout -- plugins/shipit/.codex-plugin/plugin.json
+perl -ni -e 'print unless /"version":/' plugins/shipit/.claude-plugin/plugin.json
 expect_fail "a plugin manifest declares no version" \
-  "manifest declares no version string: plugins/ship/.claude-plugin/plugin.json"
-git checkout -- plugins/ship/.claude-plugin/plugin.json
+  "manifest declares no version string: plugins/shipit/.claude-plugin/plugin.json"
+git checkout -- plugins/shipit/.claude-plugin/plugin.json
 
 # 4a — a marketplace entry pointing at a directory that does not exist, with the basename
 # still matching the entry name, so ONLY the existence branch can fire.
-perl -pi -e 's{"source": "./plugins/ship"}{"source": "./plugins/gone/ship"}' .claude-plugin/marketplace.json
-expect_fail "marketplace entry -> missing directory" "points at missing dir 'plugins/gone/ship'"
+perl -pi -e 's{"source": "./plugins/shipit"}{"source": "./plugins/gone/shipit"}' .claude-plugin/marketplace.json
+expect_fail "marketplace entry -> missing directory" "points at missing dir 'plugins/gone/shipit'"
 git checkout -- .claude-plugin/marketplace.json
 
 # 4b — an entry pointing at a real directory under a DIFFERENT name, so only the
 # name-agreement branch can fire. Split from 4a because one probe tripping both branches
 # proves neither: deleting either check would leave the assertion passing.
-perl -pi -e 's{"source": "./plugins/ship"}{"source": "./plugins/shipyard"}' .claude-plugin/marketplace.json
+perl -pi -e 's{"source": "./plugins/shipit"}{"source": "./plugins/shipyard"}' .claude-plugin/marketplace.json
 expect_fail "marketplace entry -> differently-named directory" "points at differently-named dir 'plugins/shipyard'"
 git checkout -- .claude-plugin/marketplace.json
 
@@ -391,17 +391,17 @@ unset GIT_INDEX_FILE
 rm -rf .claude/skills/_probe-tracked
 
 # 5b — a broken symlink. `[ -e ]` follows the link, so this is the case that once slipped.
-ln -sfn ../../plugins/ship/skills/gone .claude/skills/ship
+ln -sfn ../../plugins/shipit/skills/gone .claude/skills/shipit
 expect_fail "broken dogfooding symlink" "broken symlink"
-link ship .claude/skills
+link shipit .claude/skills
 
 # 5c — a symlink that resolves OUTSIDE the repo but whose text contains `/plugins/`, which a
 # substring check would accept. An agent opened in a clone would read that as instructions.
-mkdir -p "$SCRATCH/plugins/ship/skills/ship"
-cp "$CORE" "$SCRATCH/plugins/ship/skills/ship/SKILL.md"
-ln -sfn "$SCRATCH/plugins/ship/skills/ship" .claude/skills/ship
+mkdir -p "$SCRATCH/plugins/shipit/skills/shipit"
+cp "$CORE" "$SCRATCH/plugins/shipit/skills/shipit/SKILL.md"
+ln -sfn "$SCRATCH/plugins/shipit/skills/shipit" .claude/skills/shipit
 expect_fail "symlink target outside the repo" "symlink target is outside this repo's plugins/"
-link ship .claude/skills
+link shipit .claude/skills
 
 # 5d — a packaged skill with no symlink at all. Removing the link leaves the INDEX entry
 # behind, so check 5's own "broken symlink" arm reds too; $2 is what keeps this probe reporting
@@ -411,9 +411,9 @@ expect_fail "packaged skill with no dogfooding symlink" "has no symlink at"
 link shipyard .agents/skills
 
 # 6a — a pipeline state name copied into a per-forge reference file
-printf '\nStages: need-issue then ready-to-merge.\n' >> plugins/ship/skills/ship/references/forge-github.md
+printf '\nStages: need-issue then ready-to-merge.\n' >> plugins/shipit/skills/shipit/references/forge-github.md
 expect_fail "state enum copied into a forge reference" "forge reference carries the state name 'need-issue'"
-git checkout -- plugins/ship/skills/ship/references/forge-github.md
+git checkout -- plugins/shipit/skills/shipit/references/forge-github.md
 
 # 6b — a state in the enum with no handler. `spec` is the real historical case: it is a
 # PREFIX of `spec-review`, so an unanchored check passes and proves nothing.
@@ -538,7 +538,7 @@ expect_fail "marketplace plugins do not match plugins/ on disk" "marketplace plu
 git checkout -- .claude-plugin .agents/plugins
 
 # 9 — SKILL.md frontmatter: each field, and a skill tracked outside plugins/
-perl -0pi -e 's/^---\nname: ship\n/---\nnome: ship\n/' "$CORE"
+perl -0pi -e 's/^---\nname: shipit\n/---\nnome: shipit\n/' "$CORE"
 # Pinned (#58): the name-vs-directory arm reds on the same edit (`'' != directory`).
 expect_fail "SKILL.md with no name:" "no name: $CORE"
 git checkout -- "$CORE"
@@ -571,7 +571,7 @@ expect_fail "plugin with an empty skills/ directory" "plugin has no skills/<skil
 rm -rf plugins/hollow
 
 # 11 — the remaining gate assertions, so that "every assertion" is literally true
-perl -0pi -e 's/\A---\n/name: ship\n/' "$CORE"
+perl -0pi -e 's/\A---\n/name: shipit\n/' "$CORE"
 expect_fail "SKILL.md with no frontmatter" "frontmatter missing: $CORE"
 git checkout -- "$CORE"
 
@@ -681,7 +681,7 @@ cp "$SCRATCH/check9-empty.bak" scripts/check.sh
 # check 10 reacts. `\x27` is a literal single quote, so the whole perl program stays inside shell
 # single quotes.
 cp scripts/check.sh "$SCRATCH/check10-empty.bak"
-perl -pi -e 's{^GATED_SUITES=\x27shared/driver/tests$}{GATED_SUITES=\x27plugins/ship/skills/ship/references\nshared/driver/tests}' scripts/check.sh
+perl -pi -e 's{^GATED_SUITES=\x27shared/driver/tests$}{GATED_SUITES=\x27plugins/shipit/skills/shipit/references\nshared/driver/tests}' scripts/check.sh
 expect_fail "check 10 empty-suite arm fires for a non-council suite with no tests" \
   "no test on disk under"
 cp "$SCRATCH/check10-empty.bak" scripts/check.sh
@@ -830,17 +830,17 @@ rm -rf .claude/skills/_probe-local
 # 19e — the counter-tests that keep 19b-d2 from being a hole. The SAME two violations under
 # plugins/, where untracked content is still read in full, because that is what the repo ships and
 # a packaged skill's SKILL.md is untracked in the moment between writing it and `git add`.
-mkdir -p plugins/ship/skills/_probe-pkg
+mkdir -p plugins/shipit/skills/_probe-pkg
 printf -- '---\nname: totally-different\ndescription: A probe skill.\n---\n' \
-  > plugins/ship/skills/_probe-pkg/SKILL.md
+  > plugins/shipit/skills/_probe-pkg/SKILL.md
 expect_fail "untracked packaged SKILL.md whose name disagrees with its directory" \
   "skill name 'totally-different' != directory '_probe-pkg'"
-rm -rf plugins/ship/skills/_probe-pkg
+rm -rf plugins/shipit/skills/_probe-pkg
 
-printf 'if true; then\n' > plugins/ship/skills/ship/_probe.sh
+printf 'if true; then\n' > plugins/shipit/skills/shipit/_probe.sh
 expect_fail "untracked script under plugins/ that bash cannot parse" \
-  "syntax: plugins/ship/skills/ship/_probe.sh"
-rm -f plugins/ship/skills/ship/_probe.sh
+  "syntax: plugins/shipit/skills/shipit/_probe.sh"
+rm -f plugins/shipit/skills/shipit/_probe.sh
 
 # 20 — and check 5 must say the listing found nothing rather than pass having asserted nothing.
 # Repointed inside check.sh, like 14b: `git ls-files -s` over a pathspec matching no tracked file
@@ -876,17 +876,17 @@ cp "$SCRATCH/check5-rc.bak" scripts/check.sh
 #
 # 22a first requires the correct case to stay GREEN: these assertions run over untracked paths, so
 # getting them wrong would put back a false positive on the very procedure the repo documents.
-mkdir -p plugins/ship/skills/_probe-skill
+mkdir -p plugins/shipit/skills/_probe-skill
 printf -- '---\nname: _probe-skill\ndescription: A probe skill.\n---\n' \
-  > plugins/ship/skills/_probe-skill/SKILL.md
-ln -sfn ../../plugins/ship/skills/_probe-skill .agents/skills/_probe-skill
-ln -sfn ../../plugins/ship/skills/_probe-skill .claude/skills/_probe-skill
+  > plugins/shipit/skills/_probe-skill/SKILL.md
+ln -sfn ../../plugins/shipit/skills/_probe-skill .agents/skills/_probe-skill
+ln -sfn ../../plugins/shipit/skills/_probe-skill .claude/skills/_probe-skill
 expect_pass "unstaged packaged skill whose links are correct" "" \
   "note: untracked entry .claude/skills/_probe-skill"
 
 # 22b — a link that resolves nowhere, with nothing staged. `[ -L ]` alone is satisfied by it,
 # which is exactly why that test is not enough on its own.
-ln -sfn ../../plugins/ship/skills/gone .claude/skills/_probe-skill
+ln -sfn ../../plugins/shipit/skills/gone .claude/skills/_probe-skill
 expect_fail "unstaged packaged-skill link that resolves nowhere" \
   "link is not staged and does not resolve into plugins/"
 
@@ -903,10 +903,10 @@ expect_fail "unstaged packaged-skill link resolving outside the repo" \
 # 22d — and a link INTO plugins/ that exposes no SKILL.md, which is the likelier typo of the two:
 # `plugins/<plugin>` is a real directory one level above the right target, so containment alone
 # accepts it. This is the assertion the tracked loop has always made and this loop nearly missed.
-ln -sfn ../../plugins/ship .claude/skills/_probe-skill
+ln -sfn ../../plugins/shipit .claude/skills/_probe-skill
 expect_fail "unstaged packaged-skill link exposing no SKILL.md" \
   "link is not staged and exposes no SKILL.md"
-rm -rf plugins/ship/skills/_probe-skill .claude/skills/_probe-skill .agents/skills/_probe-skill
+rm -rf plugins/shipit/skills/_probe-skill .claude/skills/_probe-skill .agents/skills/_probe-skill
 
 # 23 — the exemption must survive git's path quoting. `git ls-files` C-quotes a path holding a
 # byte >= 0x80, and a quoted string matches none of the prefixes the predicate tests, so the
@@ -922,11 +922,11 @@ expect_pass "untracked local skill whose directory name is not ASCII" \
 rm -rf ".claude/skills/$NONASCII"
 
 # 23b — the same name on a PACKAGED skill, which is checked in full and must stay green.
-mkdir -p "plugins/ship/skills/$NONASCII"
+mkdir -p "plugins/shipit/skills/$NONASCII"
 printf -- '---\nname: %s\ndescription: A probe skill.\n---\n' "$NONASCII" \
-  > "plugins/ship/skills/$NONASCII/SKILL.md"
-ln -sfn "../../plugins/ship/skills/$NONASCII" ".claude/skills/$NONASCII"
-ln -sfn "../../plugins/ship/skills/$NONASCII" ".agents/skills/$NONASCII"
+  > "plugins/shipit/skills/$NONASCII/SKILL.md"
+ln -sfn "../../plugins/shipit/skills/$NONASCII" ".claude/skills/$NONASCII"
+ln -sfn "../../plugins/shipit/skills/$NONASCII" ".agents/skills/$NONASCII"
 expect_pass "packaged skill whose directory name is not ASCII"
 
 # 23c — and the same links COMMITTED, which is the only way to reach check 5's own `ls-files -s`
@@ -940,12 +940,12 @@ expect_pass "packaged skill whose directory name is not ASCII"
 cp "$(git rev-parse --git-path index)" "$SCRATCH/fake-index-nonascii"
 for d in .claude/skills .agents/skills; do
   GIT_INDEX_FILE="$SCRATCH/fake-index-nonascii" git update-index --add --cacheinfo \
-    "120000,$(printf '%s' "../../plugins/ship/skills/$NONASCII" | git hash-object --stdin),$d/$NONASCII"
+    "120000,$(printf '%s' "../../plugins/shipit/skills/$NONASCII" | git hash-object --stdin),$d/$NONASCII"
 done
 export GIT_INDEX_FILE="$SCRATCH/fake-index-nonascii"
 expect_pass "committed packaged-skill links whose directory name is not ASCII"
 unset GIT_INDEX_FILE
-rm -rf "plugins/ship/skills/$NONASCII" ".claude/skills/$NONASCII" ".agents/skills/$NONASCII"
+rm -rf "plugins/shipit/skills/$NONASCII" ".claude/skills/$NONASCII" ".agents/skills/$NONASCII"
 
 # 24 — the predicate must fail CLOSED. Forced inside check.sh, like probes 14a and 21: only the
 # status can be forced, because no real path makes `--error-unmatch` error. Collapsing "not in the
@@ -1328,7 +1328,7 @@ cp "$SCRATCH/check13.bak" scripts/check.sh
 # the gate scans this file too, and exempting it would leave the likeliest place to add a
 # violation unscanned.
 PG=pgrep
-SH_PROBE=plugins/ship/skills/ship/_probe.sh
+SH_PROBE=plugins/shipit/skills/shipit/_probe.sh
 printf '#!/usr/bin/env bash\nexit 0\nkids=$(%s -P "$x")\n' "$PG" > "$SH_PROBE"
 expect_fail "check 14: a parent-pid pgrep with no pattern" \
   "pgrep/pkill with -P/--parent and no pattern"
@@ -1554,16 +1554,16 @@ perl -pi -e 's{^(plugins_ls=.*-- plugins/)\)$}{$1; exit 128)}' scripts/check.sh
 c38 "checks 3 and 4 listing fails LOUDLY when git ls-files errors" "could not list plugins/"
 perl -pi -e 's{^(plugins_ls=.*-- )plugins/\)$}{${1}plugins-moved/)}' scripts/check.sh
 c38 "checks 3 and 4 fail LOUDLY when they find no plugin" "found no plugin under plugins/"
-perl -pi -e 's{^core=plugins/ship/skills/ship/SKILL\.md$}{core=plugins/shipcore/skills/ship/SKILL.md}' scripts/check.sh
+perl -pi -e 's{^core=plugins/shipit/skills/shipit/SKILL\.md$}{core=plugins/shipcore/skills/shipit/SKILL.md}' scripts/check.sh
 c38 "check 6 reds when the core skill is gone, rather than skipping itself" "check 6 cannot find the core skill"
 perl -pi -e "s{^(  refs_ls=.*\\.md\")\\)\$}{\$1; exit 128)}" scripts/check.sh
 c38 "check 6 reference listing fails LOUDLY when git ls-files errors" "could not list the forge reference files"
-perl -pi -e 's{^ref_dir=plugins/ship/skills/ship/references$}{ref_dir=plugins/ship/skills/ship/refs}' scripts/check.sh
+perl -pi -e 's{^ref_dir=plugins/shipit/skills/shipit/references$}{ref_dir=plugins/shipit/skills/shipit/refs}' scripts/check.sh
 c38 "check 6 fails LOUDLY when it finds no forge reference file" "check 6 found no forge reference file"
 
 # 38b — check 4's extractor dies on a value that is valid JSON: the issue's own reproduction. The JSON
 # arm passes it, so only the captured status can red; before, not one entry was asserted.
-perl -pi -e 's{"path": "\./plugins/ship"}{"path": 123}' .agents/plugins/marketplace.json
+perl -pi -e 's{"path": "\./plugins/shipit"}{"path": 123}' .agents/plugins/marketplace.json
 expect_fail "check 4 reds when it cannot read a manifest's entries" \
   "could not read the plugin entries of .agents/plugins/marketplace.json"
 git checkout -- .agents/plugins/marketplace.json
@@ -1582,18 +1582,18 @@ git checkout -- .claude-plugin .agents/plugins
 # 38d — check 6's grep erroring on a reference file is not "the state name is absent". A dangling
 # symlink is a file the listing names and grep cannot open, the technique 37d uses; check 15 reds on
 # it too, so the pin keeps this probe on check 6's arm.
-ln -s "$SCRATCH/no-such-file" plugins/ship/skills/ship/references/_probe-dangling.md
+ln -s "$SCRATCH/no-such-file" plugins/shipit/skills/shipit/references/_probe-dangling.md
 expect_fail "check 6 fails LOUDLY when grep cannot read a reference" "check 6 could not read forge reference"
-rm -f plugins/ship/skills/ship/references/_probe-dangling.md
+rm -f plugins/shipit/skills/shipit/references/_probe-dangling.md
 
 # 38e — a packaged skill's link dropped from the index while it still resolves on disk: a staged
 # deletion that the next commit makes, and that every other link assertion passes. A throwaway
 # index, as in 5a, so the repo's own index is never touched and an interrupt leaves a scratch file.
 cp "$(git rev-parse --git-path index)" "$SCRATCH/drop-index"
-GIT_INDEX_FILE="$SCRATCH/drop-index" git rm -q --cached -- .claude/skills/ship
+GIT_INDEX_FILE="$SCRATCH/drop-index" git rm -q --cached -- .claude/skills/shipit
 export GIT_INDEX_FILE="$SCRATCH/drop-index"
 expect_fail "a packaged skill's link dropped from the index reds" \
-  "packaged skill 'ship' link is in HEAD but dropped from the index"
+  "packaged skill 'shipit' link is in HEAD but dropped from the index"
 unset GIT_INDEX_FILE
 
 # 38f — the other direction (#58): incidental untracked state under plugins/ is none of checks 3, 4
@@ -1612,12 +1612,12 @@ unset GIT_INDEX_FILE
 # 38g — a plugin that is a directory symlink is ONE listing entry, `plugins/<name>`, with no path
 # below it. The glob checks 3 and 4 used to iterate followed it, so the listing must keep it: here
 # it points at a real plugin under another name, which only check 3 reading it can report.
-ln -s ship plugins/_probe-link
+ln -s shipit plugins/_probe-link
 expect_fail "checks 3 and 4 still read a plugin that is a directory symlink" \
-  "manifest name 'ship' != directory '_probe-link'"
+  "manifest name 'shipit' != directory '_probe-link'"
 rm -f plugins/_probe-link
 
-REFS=plugins/ship/skills/ship/references
+REFS=plugins/shipit/skills/shipit/references
 mkdir -p plugins/_probe-scratch-empty plugins/_probe-scratch "$REFS/_probe-scratch"
 printf '*\n' > plugins/_probe-scratch/.gitignore
 printf 'notes\n' > plugins/_probe-scratch/notes.md

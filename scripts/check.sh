@@ -9,7 +9,7 @@
 # 5. dogfooding: every COMMITTED entry in a project skills dir is a symlink into plugins/; both
 #    agents linked to every packaged skill, that link resolving inside plugins/ staged or not,
 #    and never dropped from the index once HEAD has it; and no second copy of any SKILL.md
-# 6. ship's forge reference files do not carry a copy of the pipeline state enum
+# 6. shipit's forge reference files do not carry a copy of the pipeline state enum
 # 7. no non-generic strings (structural patterns only; no dependency on any untracked file)
 # 8. no non-Latin script in any file, untracked included (the checkable half of "English")
 # 9. no council test names the shared temp parent (the pre-run-root shape); see §9 for its limits
@@ -23,7 +23,7 @@
 # 14. no pgrep/pkill selects by parent (-P / --parent) without a pattern: on macOS that form
 #     lists every process on the machine
 # 15. every section cross-reference (a section sign and a number) in a markdown file names a
-#     numbered heading that exists, in that file or in ship's core SKILL.md
+#     numbered heading that exists, in that file or in shipit's core SKILL.md
 # 16. every gated test naming /bin/bash on a line it runs is a step of the macOS bash32-floor CI
 #     job, since on Linux /bin/bash is 5.x and such a test measures nothing there (a floor reached
 #     through a variable set elsewhere or a helper it cannot see; its section says so)
@@ -379,14 +379,14 @@ done
 
 # ------------------------------ 6. no copy of the pipeline state enum in a forge file
 # The core owns the state names. A copy inside a per-forge reference file is exactly the
-# stale-enum failure both source variants of ship warned about, so assert it cannot exist.
-core=plugins/ship/skills/ship/SKILL.md
+# stale-enum failure both source variants of shipit warned about, so assert it cannot exist.
+core=plugins/shipit/skills/shipit/SKILL.md
 # The reference files, listed through git (so `.gitignore` applies to an untracked scratch file
 # here, as it does to checks 1 and 2) and counted, for the reason checks 1 to 4 now are (#58).
 # A git pathspec's `*` crosses `/`, so this reads a `.md` in a subdirectory of references/ too,
 # which the glob it replaced did not: stricter, deliberately, since a copy of the enum there is the
 # same defect.
-ref_dir=plugins/ship/skills/ship/references
+ref_dir=plugins/shipit/skills/shipit/references
 if [ ! -f "$core" ]; then
   # With no `else`, a moved or renamed core skipped this whole check: the enum-copy, handler and
   # record assertions all stopped existing and the gate stayed green (#58). This repo has renamed
@@ -445,7 +445,7 @@ else
   done
 
   # ...and no state may be entered without being RECORDED. The supervisor's status table reads a
-  # slot's stage from ship's state file and from nowhere else, so a transition the core does not
+  # slot's stage from shipit's state file and from nowhere else, so a transition the core does not
   # tell the run to record is a stage that is invisible from outside for as long as it lasts —
   # measured: a change whose stage column read `—` across its whole review, because its run wrote
   # the state file late, which is what the instruction is for.
@@ -1298,8 +1298,8 @@ else
 fi
 
 # ------------------ 15. every section cross-reference names a heading that exists
-# ship's core SKILL.md is a numbered document, and the other markdown files here cite it and
-# themselves by section — `§5.11`, `core §7.B`, `ship's §2.8`. A dangling one is the defect
+# shipit's core SKILL.md is a numbered document, and the other markdown files here cite it and
+# themselves by section — `§5.11`, `core §7.B`, `shipit's §2.8`. A dangling one is the defect
 # AGENTS.md names for a stale flag or state name: an agent follows the pointer, finds nothing, and
 # proceeds on whatever it inferred. Inserting or renumbering a section is exactly the edit that
 # breaks them, and nothing else here would notice (#213).
@@ -1309,7 +1309,7 @@ fi
 # THAT file or in the core. A trailing sentence dot is not part of the number (`see §7.`).
 #
 # What it does not, so a green gate is not read as more: it resolves against the union of the two
-# heading sets, never against the file a reference means. A shipyard file citing ship's `§3` is
+# heading sets, never against the file a reference means. A shipyard file citing shipit's `§3` is
 # satisfied by a `## 3.` of its own, and a `core §N` is satisfied by a same-numbered heading in the
 # citing file. It checks that the section EXISTS, not that it still says what the citation claims.
 # It reads markdown only: the `§N` in a shell comment (this file's header cites its own checks that

@@ -29,14 +29,14 @@ class Paths(unittest.TestCase):
                 self.assertEqual(self.enabled(path), set())
 
     def test_operational_markdown_is_not_prose(self):
-        for plugin in ('ship', 'shipyard', 'council'):
+        for plugin in ('shipit', 'shipyard', 'council'):
             for suffix in ('SKILL.md', 'references/protocol.md', 'scripts/up.sh', 'tests/t1.sh'):
                 with self.subTest(plugin=plugin, suffix=suffix):
                     selected = self.enabled(f'plugins/{plugin}/skills/{plugin}/{suffix}')
                     self.assertIn('adapters', selected)
                     self.assertIn('floor', selected)
                     self.assertNotIn('check_test', selected)
-                    self.assertIn('council' if plugin == 'ship' else plugin, selected)
+                    self.assertIn('council' if plugin == 'shipit' else plugin, selected)
                     self.assertNotIn('driver', selected)
 
     def test_shared_runs_dependants_not_gate_probes(self):
