@@ -63,7 +63,7 @@ On agterm each seat is a **companion** of the session `up` ran in (`session new 
 the room nests under that session in the sidebar, inside its own workspace, rather than in a
 workspace of its own. The parent is pinned in `state/parent-agterm` at the first launch, so
 `relaunch` puts a seat back where it was. With no usable parent — `up` run outside agterm, from a
-session outside the container, or from inside a terminal the driver itself launched (a `ship`
+session outside the container, or from inside a terminal the driver itself launched (a `shipit`
 child) with no parent pinned — seats are launched top-level in the container, as before.
 **Closing that parent session closes every seat under it** — agterm ends a parent's companions
 with it — so keep it open while the room runs; the room itself survives on disk and `relaunch`
@@ -1405,7 +1405,7 @@ produced one false test result during development. Do not pipe status through a 
 ## Known limits
 
 Residuals a review found in code the change under review did not write, that fail the
-ordinary-use test (ship's §5.11): recorded here rather than filed. Each names what would make it
+ordinary-use test (shipit's §5.11): recorded here rather than filed. Each names what would make it
 an ordinary-use failure, and so fileable.
 
 * **KL-1** — `_keeper_live` reads `state/keeper.pid` twice (once through `_keeper_pid`, once for

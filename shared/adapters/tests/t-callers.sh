@@ -214,21 +214,21 @@ unset SHIPYARD_EFFORT
 
 ok "shipyard/claude launches the same agent process" \
   "$(cat "$FIX/shipyard-claude.argv")" \
-  "$(shipyard_agent_exec claude ship-42 "$WORKTREE" "$PROTO" '/ship #42' | argv_of)"
+  "$(shipyard_agent_exec claude ship-42 "$WORKTREE" "$PROTO" '/shipit #42' | argv_of)"
 ok "shipyard/codex launches the same agent process" \
   "$(cat "$FIX/shipyard-codex.argv")" \
-  "$(shipyard_agent_exec codex ship-42 "$WORKTREE" "$PROTO" '$ship #42' | argv_of)"
+  "$(shipyard_agent_exec codex ship-42 "$WORKTREE" "$PROTO" '$shipit #42' | argv_of)"
 ok "shipyard/agy launches the same agent process" \
   "$(cat "$FIX/shipyard-agy.argv")" \
-  "$(shipyard_agent_exec agy ship-42 "$WORKTREE" "$PROTO" '/ship #42' | argv_of)"
+  "$(shipyard_agent_exec agy ship-42 "$WORKTREE" "$PROTO" '/shipit #42' | argv_of)"
 # agy has no -C, so the worktree is a `cd` ahead of the exec. The fake prints its cwd so the
 # assertion is on where the agent RUNS, not on the text of the line.
 printf '#!/usr/bin/env bash\npwd\n' >"$BIN/agy-pwd"
 chmod +x "$BIN/agy-pwd"
-agy_cwd=$(shipyard_agent_exec agy ship-42 "$WORKTREE" "$PROTO" '/ship #42' \
+agy_cwd=$(shipyard_agent_exec agy ship-42 "$WORKTREE" "$PROTO" '/shipit #42' \
   | sed 's/^exec agy /exec agy-pwd /' | ( PATH="$BIN:$PATH" bash ))
 ok "shipyard/agy runs in the child's worktree" "$(cd "$WORKTREE" && pwd)" "$agy_cwd"
-agy_gone=$(shipyard_agent_exec agy ship-42 "$FX/no such tree" "$PROTO" '/ship #42' \
+agy_gone=$(shipyard_agent_exec agy ship-42 "$FX/no such tree" "$PROTO" '/shipit #42' \
   | ( PATH="$BIN:$PATH" bash 2>/dev/null ); echo "rc=$?")
 ok "a missing worktree stops the launcher before agy starts" "rc=1" "$agy_gone"
 
@@ -238,13 +238,13 @@ export ADP_PROMPT=INJECTED-PROMPT ADP_PROTOCOL=/INJECTED/PROTO ADP_DIRS=/INJECTE
        ADP_CWD=/INJECTED/CWD ADP_NAME=INJECTED-NAME ADP_EFFORT=INJECTED-EFFORT ADP_APPROVAL=sandboxed
 ok "shipyard/claude ignores an inherited ADP_*" \
   "$(cat "$FIX/shipyard-claude.argv")" \
-  "$(shipyard_agent_exec claude ship-42 "$WORKTREE" "$PROTO" '/ship #42' | argv_of)"
+  "$(shipyard_agent_exec claude ship-42 "$WORKTREE" "$PROTO" '/shipit #42' | argv_of)"
 ok "shipyard/codex ignores an inherited ADP_*" \
   "$(cat "$FIX/shipyard-codex.argv")" \
-  "$(shipyard_agent_exec codex ship-42 "$WORKTREE" "$PROTO" '$ship #42' | argv_of)"
+  "$(shipyard_agent_exec codex ship-42 "$WORKTREE" "$PROTO" '$shipit #42' | argv_of)"
 ok "shipyard/agy ignores an inherited ADP_*" \
   "$(cat "$FIX/shipyard-agy.argv")" \
-  "$(shipyard_agent_exec agy ship-42 "$WORKTREE" "$PROTO" '/ship #42' | argv_of)"
+  "$(shipyard_agent_exec agy ship-42 "$WORKTREE" "$PROTO" '/shipit #42' | argv_of)"
 unset ADP_PROMPT ADP_PROTOCOL ADP_DIRS ADP_CWD ADP_NAME ADP_EFFORT ADP_APPROVAL
 
 printf '\n── shipyard: the admission set is ITS OWN, not the module one ──\n'
@@ -253,7 +253,7 @@ printf '\n── shipyard: the admission set is ITS OWN, not the module one ─�
 ok "the module knows agy"                0 "$(adp_known agy; echo $?)"
 ok "shipyard admits agy"                 0 "$(shipyard_agent_admits agy; echo $?)"
 ok "SHIPYARD_AGENT=agy resolves to agy"  agy "$(SHIPYARD_AGENT=agy shipyard_agent)"
-ok "shipyard_skill_ref for agy"          '/ship' "$(shipyard_skill_ref agy)"
+ok "shipyard_skill_ref for agy"          '/shipit' "$(shipyard_skill_ref agy)"
 ok "shipyard_self_ref for agy"           '/shipyard' "$(shipyard_self_ref agy)"
 ok "SHIPYARD_AGENT=stub resolves invalid" invalid "$(SHIPYARD_AGENT=stub shipyard_agent)"
 ok "SHIPYARD_AGENT=stub is refused"       1 "$(SHIPYARD_AGENT=stub shipyard_agent_check >/dev/null 2>&1; echo $?)"
@@ -267,7 +267,7 @@ ok "and renders nothing for it"          "" "$(shipyard_agent_exec stub n "$WORK
 printf '\n── approval: shipyard stays full, council stays sandboxed ──\n'
 # The one place a behaviour-preserving refactor could silently change a security posture: the
 # two callers need different freedom, and unifying them must not level it in either direction.
-sy_codex=$(shipyard_agent_exec codex ship-42 "$WORKTREE" "$PROTO" '$ship #42' | head -1)
+sy_codex=$(shipyard_agent_exec codex ship-42 "$WORKTREE" "$PROTO" '$shipit #42' | head -1)
 case "$sy_codex" in *--approve-for-me*) ok "shipyard's codex still runs with approvals off" yes yes ;;
                     *)                  ok "shipyard's codex still runs with approvals off" yes "no: [$sy_codex]" ;; esac
 case "$sy_codex" in *workspace-write*) ok "and was not downgraded to the sandbox" yes "no: [$sy_codex]" ;;

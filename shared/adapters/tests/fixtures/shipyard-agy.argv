@@ -8,7 +8,7 @@ agy
 -i
 <<END>>
 <<ARG>>
-/ship #42
+/shipit #42
 
 PROTOCOL LINE ONE $notavar `notacmd`
 PROTOCOL LINE TWO

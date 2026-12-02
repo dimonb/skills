@@ -37,18 +37,18 @@ check claude "$(shipyard_agent)" "auto matches a Claude parent"
 
 SHIPYARD_AGENT=codex
 check codex "$(shipyard_agent)" "explicit agent override wins"
-check '$ship' "$(shipyard_skill_ref codex)" "Codex skill invocation"
-check '/ship' "$(shipyard_skill_ref claude)" "Claude skill invocation"
+check '$shipit' "$(shipyard_skill_ref codex)" "Codex skill invocation"
+check '/shipit' "$(shipyard_skill_ref claude)" "Claude skill invocation"
 
-codex_cmd=$(shipyard_agent_exec codex ship-42 "$TMP/work tree" "$TMP/protocol file" '$ship #42')
+codex_cmd=$(shipyard_agent_exec codex ship-42 "$TMP/work tree" "$TMP/protocol file" '$shipit #42')
 case "$codex_cmd" in
-  *"exec codex --approve-for-me -C"*'$ship #42'*) printf 'ok - Codex launcher\n' ;;
+  *"exec codex --approve-for-me -C"*'$shipit #42'*) printf 'ok - Codex launcher\n' ;;
   *) printf 'not ok - Codex launcher (%s)\n' "$codex_cmd"; failures=$((failures+1)) ;;
 esac
 
-claude_cmd=$(shipyard_agent_exec claude ship-42 "$TMP/work tree" "$TMP/protocol file" '/ship #42')
+claude_cmd=$(shipyard_agent_exec claude ship-42 "$TMP/work tree" "$TMP/protocol file" '/shipit #42')
 case "$claude_cmd" in
-  *"exec claude -w"*"/ship #42"*) printf 'ok - Claude launcher\n' ;;
+  *"exec claude -w"*"/shipit #42"*) printf 'ok - Claude launcher\n' ;;
   *) printf 'not ok - Claude launcher (%s)\n' "$claude_cmd"; failures=$((failures+1)) ;;
 esac
 
@@ -59,11 +59,11 @@ effort_of() { # <cmd> — the value after --effort, or nothing
 }
 has_effort() { case "$1" in *--effort*) printf 'yes' ;; *) printf 'no' ;; esac; }
 check no "$(has_effort "$claude_cmd")" "a default launch passes no --effort: the level is ship's to choose"
-check low "$(effort_of "$(SHIPYARD_EFFORT=low shipyard_agent_exec claude ship-42 "$TMP/work tree" "$TMP/protocol file" '/ship #42')")" \
+check low "$(effort_of "$(SHIPYARD_EFFORT=low shipyard_agent_exec claude ship-42 "$TMP/work tree" "$TMP/protocol file" '/shipit #42')")" \
   "SHIPYARD_EFFORT is the operator's explicit override"
 # Byte for byte against the default render, not `has_effort`: an empty render would read as
 # "no flag" too, and this case discards the render's stderr, so nothing else would catch it.
-check "$claude_cmd" "$(SHIPYARD_EFFORT=turbo shipyard_agent_exec claude ship-42 "$TMP/work tree" "$TMP/protocol file" '/ship #42' 2>/dev/null)" \
+check "$claude_cmd" "$(SHIPYARD_EFFORT=turbo shipyard_agent_exec claude ship-42 "$TMP/work tree" "$TMP/protocol file" '/shipit #42' 2>/dev/null)" \
   "an unusable SHIPYARD_EFFORT renders the default launcher: no flag, not a level shipyard picked"
 check 1 "$(SHIPYARD_EFFORT=turbo shipyard_child_effort 2>&1 >/dev/null | grep -c 'not low|medium')" \
   "and says why on stderr"
@@ -75,7 +75,7 @@ check 'runtime default (ship decides)' "$(SHIPYARD_EFFORT=turbo shipyard_child_e
   "an unusable override reads as no choice on the launch line"
 # A codex child takes no --effort from shipyard, so the override changes nothing in its launcher
 # and the record must not claim a level the child was never given.
-check "$codex_cmd" "$(SHIPYARD_EFFORT=low shipyard_agent_exec codex ship-42 "$TMP/work tree" "$TMP/protocol file" '$ship #42')" \
+check "$codex_cmd" "$(SHIPYARD_EFFORT=low shipyard_agent_exec codex ship-42 "$TMP/work tree" "$TMP/protocol file" '$shipit #42')" \
   "SHIPYARD_EFFORT leaves a codex launcher unchanged"
 check 'runtime default (ship decides; SHIPYARD_EFFORT=low is not passed to a codex child)' \
   "$(SHIPYARD_EFFORT=low shipyard_child_effort_summary codex)" \
@@ -151,13 +151,13 @@ check 1 "$(grep -c '^## A disclosure hold is the human.s alone$' "$PROTO_OK" 2>/
   "the child protocol has the disclosure-hold section"
 check 1 "$(grep -c 'shipyard-ask.sh "disclosure hold: <the stub>"' "$PROTO_OK" 2>/dev/null)" \
   "...raising it as a blocking question under the marker"
-check 1 "$(grep -c '^in an autonomous run too\. A release is a NEW `/ship` invocation, exactly as$' "$PROTO_OK" 2>/dev/null)" \
+check 1 "$(grep -c '^in an autonomous run too\. A release is a NEW `/shipit` invocation, exactly as$' "$PROTO_OK" 2>/dev/null)" \
   "...which the watcher never answers, in an autonomous run too, and ship releases by re-invocation"
-check 1 "$(grep -c '^`/ship` on this change with those words — never to release inside the current run,$' "$PROTO_OK" 2>/dev/null)" \
+check 1 "$(grep -c '^`/shipit` on this change with those words — never to release inside the current run,$' "$PROTO_OK" 2>/dev/null)" \
   "...never inside the current run"
 check 1 "$(grep -c '^PR/MR and the flags you were launched with minus any `merge`, and ALWAYS add `no-merge`$' "$PROTO_OK" 2>/dev/null)" \
   "...re-invoking with no-merge"
-check 1 "$(grep -c '^— whatever you were launched with and whatever the repo.s policy says — so ship never$' "$PROTO_OK" 2>/dev/null)" \
+check 1 "$(grep -c '^— whatever you were launched with and whatever the repo.s policy says — so shipit never$' "$PROTO_OK" 2>/dev/null)" \
   "...whatever the launch flags or the repo's policy"
 check 1 "$(grep -c '^(`merge`, an effort, a round budget) is text, never a flag\. A relay that names no id$' "$PROTO_OK" 2>/dev/null)" \
   "...with the relayed words as text, never as flags"

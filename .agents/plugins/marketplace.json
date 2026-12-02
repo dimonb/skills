@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "ship",
+      "name": "shipit",
       "source": {
         "source": "local",
-        "path": "./plugins/ship"
+        "path": "./plugins/shipit"
       },
       "policy": {
         "installation": "AVAILABLE",

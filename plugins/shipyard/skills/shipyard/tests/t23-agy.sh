@@ -3,7 +3,7 @@
 # it on purpose (SKILL.md, "An `agy` child, and what it does without").
 #
 # Each degradation is pinned in the direction that keeps an operator informed: the launch refuses a
-# repo where agy cannot find `ship`, the ctx column claims nothing, `tell` says why it cannot
+# repo where agy cannot find `shipit`, the ctx column claims nothing, `tell` says why it cannot
 # confirm, `compact` refuses before typing anything, and the stall classifier grants no banner
 # exemption. The rendered argv itself is pinned in shared/adapters/tests/t-callers.sh.
 #
@@ -45,7 +45,7 @@ dry_launch() { # <repo> -> output, then "rc=<n>"
 new_repo() { # <dir> [with-ship]
   git init -q "$1"
   if [ -n "${2:-}" ]; then
-    mkdir -p "$1/.agents/skills/ship"; printf -- '---\nname: ship\n---\n' >"$1/.agents/skills/ship/SKILL.md"
+    mkdir -p "$1/.agents/skills/shipit"; printf -- '---\nname: shipit\n---\n' >"$1/.agents/skills/shipit/SKILL.md"
   fi
   git -C "$1" -c user.email=shipyard-test -c user.name=shipyard-test add -A >/dev/null 2>&1
   git -C "$1" -c user.email=shipyard-test -c user.name=shipyard-test commit -q --allow-empty -m fixture
@@ -60,7 +60,7 @@ ok "...before any launcher is written"  no  "$([ -e "$TMP/noship/.git/ship-escal
 new_repo "$TMP/withship" 1
 out=$(dry_launch "$TMP/withship")
 L="$TMP/withship/.git/ship-escalations/launch-42.sh"
-ok "with .agents/skills/ship the dry launch succeeds" 0 "$(rc_of "$out")"
+ok "with .agents/skills/shipit the dry launch succeeds" 0 "$(rc_of "$out")"
 ok "...as agy"                          yes "$(has "$out" 'dry-run: agent agy,')"
 ok "...propagating nothing, and saying so" yes "$(has "$out" 'dry-run: env      none')"
 ok "...leaving the effort to ship"      yes "$(has "$out" 'dry-run: effort   runtime default (ship decides)')"
@@ -69,13 +69,13 @@ ok "...and the trust prompt named"      yes "$(has "$out" 'agy asks whether to t
 ok "the launcher cds into the child's worktree" 1 \
    "$(grep -c "^cd '.*/.claude/worktrees/ship-42' || exit 1$" "$L" 2>/dev/null)"
 ok "...and execs agy unattended"        1 "$(grep -c '^exec agy --dangerously-skip-permissions' "$L" 2>/dev/null)"
-ok "...with /ship and the protocol text in one -i argument" 1 \
-   "$(grep -c "^  -i '/ship #42\$" "$L" 2>/dev/null)"
+ok "...with /shipit and the protocol text in one -i argument" 1 \
+   "$(grep -c "^  -i '/shipit #42\$" "$L" 2>/dev/null)"
 ok "...reading the protocol file at launch" 1 \
    "$(grep -c '"$(cat .*/protocol-42.md'"'"')"$' "$L" 2>/dev/null)"
 ok "the scrub list covers agy's per-session variables" 4 \
    "$(grep -cE '^unset ANTIGRAVITY_(CONVERSATION_ID|TRAJECTORY_ID|CSRF_TOKEN|LS_ADDRESS)$' "$L" 2>/dev/null)"
-ok "the protocol names agy's skill syntax" yes "$(has "$(cat "$TMP/withship/.git/ship-escalations/protocol-42.md")" 'Your one job is `/ship`')"
+ok "the protocol names agy's skill syntax" yes "$(has "$(cat "$TMP/withship/.git/ship-escalations/protocol-42.md")" 'Your one job is `/shipit`')"
 
 # The worktree is shipyard's to create for agy, as for codex.
 (

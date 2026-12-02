@@ -1,16 +1,16 @@
-# ship
+# shipit
 
 Drives **one** change end-to-end through a repository's pipeline — issue, spec (only where
 the repo keeps one), implementation, its own review passes, then hand-off or merge — in one
 session, unattended. On GitHub or GitLab.
 
 ```
-/ship "add a typing indicator"    a new change from an idea (asks to confirm the issue)
-/ship #42                         start from, or continue, issue 42
-/ship pr 108                      continue pull request 108
-/ship !108                        continue merge request 108
-/ship                             resolve from the current branch
-/ship --help                      the full synopsis
+/shipit "add a typing indicator"  a new change from an idea (asks to confirm the issue)
+/shipit #42                       start from, or continue, issue 42
+/shipit pr 108                    continue pull request 108
+/shipit !108                      continue merge request 108
+/shipit                           resolve from the current branch
+/shipit --help                    the full synopsis
 ```
 
 Flags: `merge` / `no-merge`, `no-create`, `effort <level>|auto`, `max-rounds <n>`, `soft-bounds`.
@@ -22,7 +22,7 @@ subagents* — never in the session's own context, because a reviewer that share
 context inherits the author's blind spots. Up to five axes run in parallel (correctness,
 security, conformance to what was asked, the repo's conventions, and whether CI actually
 covers what changed) — which of them, from what the diff actually is, and as how many
-agents, from an effort level ship picks itself when none is given — then **every blocking
+agents, from an effort level shipit picks itself when none is given — then **every blocking
 finding faces a skeptic whose job is to refute it**. Only what survives gets fixed. Refuted
 findings are dropped rather than "fixed anyway to be safe", which is how a clean diff
 acquires unexplained code.
@@ -65,7 +65,7 @@ stays open until something tried to reproduce it and could not.
 A fact that cannot be discovered is asked about, never guessed and never defaulted to a value
 copied from some other project.
 
-**No spec tooling is required.** If your project already runs one, `ship` uses that path and
+**No spec tooling is required.** If your project already runs one, `shipit` uses that path and
 delegates to the tool's own skills. If it does not, the spec stage simply does not exist and
 the pipeline runs issue → implementation → review → hand-off. Either way the change gets an
 independent adversarial review before it is accepted.
@@ -73,9 +73,9 @@ independent adversarial review before it is accepted.
 ## Structure
 
 ```
-skills/ship/SKILL.md                    the pipeline, the review engine, the guardrails
-skills/ship/references/forge-github.md  gh mechanics + GitHub-only traps
-skills/ship/references/forge-gitlab.md  glab mechanics + GitLab-only traps
+skills/shipit/SKILL.md                    the pipeline, the review engine, the guardrails
+skills/shipit/references/forge-github.md  gh mechanics + GitHub-only traps
+skills/shipit/references/forge-gitlab.md  glab mechanics + GitLab-only traps
 ```
 
 A run detects the forge once and reads **exactly one** reference file. The core never names

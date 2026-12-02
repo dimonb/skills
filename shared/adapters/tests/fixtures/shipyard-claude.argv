@@ -33,5 +33,5 @@ PROTOCOL LINE ONE $notavar `notacmd`
 PROTOCOL LINE TWO
 <<END>>
 <<ARG>>
-/ship #42
+/shipit #42
 <<END>>

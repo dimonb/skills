@@ -41,7 +41,7 @@
 #     quietly wrong for that slot.
 #   * `shipyard_wait_state` passes the kind to `adp_wait_anchored`, `shipyard-compact.sh` refuses a
 #     kind with no `/compact`, `shipyard-tell.sh` names a kind whose turn state cannot be read, and
-#     `shipyard_agent_skill_check` names where a kind finds the `ship` skill.
+#     `shipyard_agent_skill_check` names where a kind finds the `shipit` skill.
 # Both fail the way the arm above used to: silently. That is the reason to go looking rather than
 # to trust a count in a comment — including this one.
 shipyard_agent_kinds() { printf '%s\n' claude codex agy; }
@@ -90,7 +90,7 @@ shipyard_agent_check() {
 
 shipyard_skill_ref() {
   shipyard_agent_admits "$1" || return 1
-  adp_skill_ref "$1" ship
+  adp_skill_ref "$1" shipit
 }
 
 shipyard_self_ref() {
@@ -105,19 +105,19 @@ shipyard_agent_needs_worktree() {
   case "${1:-}" in codex|agy) return 0 ;; *) return 1 ;; esac
 }
 
-# shipyard_agent_skill_check <agent> <root> — 0 when the child kind can find the `ship` skill.
+# shipyard_agent_skill_check <agent> <root> — 0 when the child kind can find the `shipit` skill.
 # Only agy is checked: its skill directories are fixed paths (listed by agy's own `/skills` on
-# 1.2.13) and none of them is where a claude or codex plugin install puts `ship`, so a repo without
+# 1.2.13) and none of them is where a claude or codex plugin install puts `shipit`, so a repo without
 # one launches a child that starts fine and then has no skill to run. The workspace path is read in
 # the main checkout, which the child's worktree is cut from.
 shipyard_agent_skill_check() {
   local agent="${1:-}" root="${2:-}" d
   [ "$agent" = agy ] || return 0
   for d in "$root/.agents/skills" "$HOME/.gemini/antigravity-cli/skills" "$HOME/.gemini/skills"; do
-    [ -f "$d/ship/SKILL.md" ] && return 0
+    [ -f "$d/shipit/SKILL.md" ] && return 0
   done
   echo "error: an agy child finds skills only in <workspace>/.agents/skills/, ~/.gemini/antigravity-cli/skills/" >&2
-  echo "       or ~/.gemini/skills/, and none of them holds ship/SKILL.md; refusing to launch" >&2
+  echo "       or ~/.gemini/skills/, and none of them holds shipit/SKILL.md; refusing to launch" >&2
   return 1
 }
 

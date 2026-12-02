@@ -11,5 +11,5 @@ codex
 @FX@/work tree
 <<END>>
 <<ARG>>
-Read and follow the supervisor protocol at @FX@/pro to.md. Then invoke $ship #42 and stay inside that workflow until its stopping condition.
+Read and follow the supervisor protocol at @FX@/pro to.md. Then invoke $shipit #42 and stay inside that workflow until its stopping condition.
 <<END>>

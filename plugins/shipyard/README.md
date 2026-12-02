@@ -1,7 +1,7 @@
 # shipyard
 
 A shipyard is where many ships are built at once. This skill runs the repo's own
-[`ship`](../ship) skill in background terminals and supervises a fleet of them: **one
+[`shipit`](../shipit) skill in background terminals and supervises a fleet of them: **one
 terminal and one git worktree per change**, a status table on a timer, and — because there is
 no human inside a background session — every question and every architectural decision
 carried back to the session you are sitting in.
@@ -15,17 +15,17 @@ runtime that invoked the skill: Claude Code launches Claude Code, while Codex la
 /shipyard 108 104           continue two existing PRs/MRs, in parallel
 /shipyard "#42"             start from issue 42
 /shipyard "add X to Y"      a brand-new change from an idea
-/shipyard 108 no-merge      extra ship flags pass through verbatim
+/shipyard 108 no-merge      extra shipit flags pass through verbatim
 /shipyard                   no arguments: monitor the sessions that already exist
 ```
 
 Run it from the **main worktree** of a git repo.
 
-## Requires `ship`
+## Requires `shipit`
 
-`shipyard` launches exactly one thing: the matching runtime's `ship` skill. It is not a
-pipeline of its own and knows nothing about the stages. Install the [`ship`](../ship) plugin,
-or provide your own `/ship` skill in Claude Code or `$ship` skill in Codex. In Claude Code the
+`shipyard` launches exactly one thing: the matching runtime's `shipit` skill. It is not a
+pipeline of its own and knows nothing about the stages. Install the [`shipit`](../shipit) plugin,
+or provide your own `/shipit` skill in Claude Code or `$shipit` skill in Codex. In Claude Code the
 dependency is declared in this plugin's manifest, so the CLI resolves it; Codex has no
 equivalent field, so there it is a documented requirement only.
 
@@ -163,15 +163,16 @@ message dies with the context that held it.
 | `shipyard-tell.sh` | parent side: speak first, into the child's terminal |
 | `shipyard-compact.sh` | compact a child **and** put it back to work |
 | `shipyard-down.sh` | teardown after a merge, including the last parent continuity watcher |
-| `shipyard-finish.sh` | child side: once ship records `done`, close the child's own terminal |
+| `shipyard-finish.sh` | child side: once shipit records `done`, close the child's own terminal |
 
 Every script runs by hand from a shell too.
 
 ## Two names that are deliberately not `shipyard`
 
 The escalation mailbox directory (`ship-escalations`) and the terminal/worktree slot prefix
-(`ship-<slot>`) are named after `ship`, not after this skill. They are the protocol between a
-parent watcher and a `/ship` child, and renaming either would orphan the mailbox of a run
+(`ship-<slot>`) keep the `ship` prefix — the name the child skill had before it became
+`shipit` — rather than following either rename. They are the protocol between a
+parent watcher and a `/shipit` child, and renaming either would orphan the mailbox of a run
 already in flight.
 
 ## What a child is allowed to do — read this before your first run
@@ -184,8 +185,8 @@ stops to ask permission is a background session that sits idle until someone not
 
 What keeps that safe is the pairing, so do not break it:
 
-- the child runs `/ship` in Claude Code or `$ship` in Codex, which escalates anything risky or irreversible instead of deciding
-  — and `ship`'s own guardrails forbid force-pushing, history rewriting, branch deletion
+- the child runs `/shipit` in Claude Code or `$shipit` in Codex, which escalates anything risky or irreversible instead of deciding
+  — and `shipit`'s own guardrails forbid force-pushing, history rewriting, branch deletion
   beyond the merge convention, and merging without an explicit policy or go-ahead;
 - **you** are the human it escalates to. If you launch children and stop reading the
   escalations, you have removed the only judgement in the loop.
@@ -205,9 +206,9 @@ starts nothing.
   the system bash (`brew install bash`); do not replace `/bin/bash`. Without it the report still
   runs, but no slot's completion can be read: every live row says `completion unreadable`, its
   glyph stays `active`, and each report run prints one stderr line saying so.
-- A `ship` skill in the repo — see above.
+- A `shipit` skill in the repo — see above.
 - The CLI matching the parent runtime on `PATH`: `claude` for Claude Code or `codex` for Codex
-  (`agy` when `SHIPYARD_AGENT=agy`, with the repo's `ship` skill under `.agents/skills/`).
+  (`agy` when `SHIPYARD_AGENT=agy`, with the repo's `shipit` skill under `.agents/skills/`).
 - `gh` or `glab`, authenticated, for the status table's forge lookups. `GH_CONFIG_DIR` is
   honoured from your environment when set and otherwise left to `gh` — there is no default
   pointing at anyone's machine. `GITLAB_HOST` defaults to the host in the `origin` remote.
@@ -247,7 +248,7 @@ offline. That lookup takes the forge CLI's default 20-second bound; `SHIPYARD_FO
 report's own knob and does not reach it.
 
 `SHIPYARD_AUTODOWN` (default `1`) lets the monitor finish a slot off for you: once its PR/MR has
-read `merged` on `SHIPYARD_AUTODOWN_TICKS` consecutive ticks (default and minimum `2`), ship's own
+read `merged` on `SHIPYARD_AUTODOWN_TICKS` consecutive ticks (default and minimum `2`), shipit's own
 stage is terminal, its terminal is gone (and the backend corroborates that) and no escalation is
 open, the report calls `shipyard-down.sh` — unchanged, with no flags and never `--force` — which
 removes the worktree. A finished child closes its own terminal as its last act
@@ -281,7 +282,7 @@ own. Setting this variable replaces the bound with an exact band, for good.
 
 `SHIPYARD_EFFORT` (unset by default) is an operator's explicit `--effort` level for a Claude
 child. Unset, the child is launched with no such flag: how hard to think and how deep to review
-are `ship`'s decisions, made after its discovery step, and `shipyard` does not pre-empt them.
+are `shipit`'s decisions, made after its discovery step, and `shipyard` does not pre-empt them.
 
 Three more are worth knowing about. `SHIPYARD_AGENT=auto|codex|claude|agy` defaults to matching
 the parent runtime; set it explicitly when invoking the scripts from a shell with no parent agent

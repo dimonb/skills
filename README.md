@@ -7,23 +7,23 @@ Four plugins:
 
 | Plugin | What it does |
 |---|---|
-| **[`ship`](plugins/ship)** | Drives **one** change end-to-end — issue, implementation, its own review passes, hand-off or merge — on GitHub or GitLab. It reviews its own work with read-only subagents and adversarially verifies every finding, so no stage ever waits on an external reviewer. |
-| **[`shipyard`](plugins/shipyard)** | Runs `ship` in background terminals and supervises a **fleet** of them: one git worktree per change, a status table on a timer, stall and context-ceiling watchdogs, and every question or architectural decision carried back to the session you are sitting in. |
+| **[`shipit`](plugins/shipit)** | Drives **one** change end-to-end — issue, implementation, its own review passes, hand-off or merge — on GitHub or GitLab. It reviews its own work with read-only subagents and adversarially verifies every finding, so no stage ever waits on an external reviewer. |
+| **[`shipyard`](plugins/shipyard)** | Runs `shipit` in background terminals and supervises a **fleet** of them: one git worktree per change, a status table on a timer, stall and context-ceiling watchdogs, and every question or architectural decision carried back to the session you are sitting in. |
 | **[`council`](plugins/council)** | Puts several agent sessions — Claude Code, Codex, Antigravity — in one **room** to argue a single question: they speak in turn, objections must reference what they object to and are closed mechanically, and the room writes a decision record when it converges or an honest `unresolved` one when it does not. |
 | **[`api-design`](plugins/api-design)** | Designs and evolves APIs using contract-first, recovery and compatibility guidance from Sergey Konstantinov's *The API*. |
 
 `council` stands alone — it needs neither of the other two, only the CLIs of the agents you
 want in the room.
 
-`shipyard` launches `ship` and nothing else. In Claude Code that is declared —
-`shipyard`'s manifest carries `"dependencies": ["ship"]`, so the CLI resolves it. Codex has
-no equivalent, so there it is a documented requirement: install `ship` too.
+`shipyard` launches `shipit` and nothing else. In Claude Code that is declared —
+`shipyard`'s manifest carries `"dependencies": ["shipit"]`, so the CLI resolves it. Codex has
+no equivalent, so there it is a documented requirement: install `shipit` too.
 
-**No spec tooling is required** by anything here — `ship` adapts to whatever the repo already
+**No spec tooling is required** by anything here — `shipit` adapts to whatever the repo already
 uses, or to nothing. It does need `git` and the CLI for your forge; `shipyard` also needs
 `jq` and a terminal backend. Each plugin's README lists its own prerequisites.
 
-`ship` **discovers** the repository it is pointed at — forge, default branch, branch naming, check commands, whether the project
+`shipit` **discovers** the repository it is pointed at — forge, default branch, branch naming, check commands, whether the project
 keeps a spec artifact, and whether it is allowed to merge — so it adapts to a repo instead of
 asking the repo to adapt to it.
 
@@ -33,7 +33,7 @@ asking the repo to adapt to it.
 
 ```bash
 claude plugin marketplace add dimonb/skills
-claude plugin install ship@dimonb-skills
+claude plugin install shipit@dimonb-skills
 claude plugin install shipyard@dimonb-skills
 claude plugin install council@dimonb-skills
 claude plugin install api-design@dimonb-skills
@@ -43,10 +43,10 @@ claude plugin install api-design@dimonb-skills
 decides where the marketplace is declared (default: `user`). Then:
 
 ```bash
-claude plugin list                      # what is installed
-claude plugin details ship@dimonb-skills   # component inventory + token cost
-claude plugin update ship@dimonb-skills
-claude plugin uninstall ship@dimonb-skills
+claude plugin list                           # what is installed
+claude plugin details shipit@dimonb-skills   # component inventory + token cost
+claude plugin update shipit@dimonb-skills
+claude plugin uninstall shipit@dimonb-skills
 claude plugin marketplace remove dimonb-skills
 ```
 
@@ -54,7 +54,7 @@ claude plugin marketplace remove dimonb-skills
 
 ```bash
 codex plugin marketplace add dimonb/skills
-codex plugin add ship@dimonb-skills
+codex plugin add shipit@dimonb-skills
 codex plugin add shipyard@dimonb-skills
 codex plugin add council@dimonb-skills
 codex plugin add api-design@dimonb-skills
@@ -67,9 +67,24 @@ codex plugin add api-design@dimonb-skills
 codex plugin list                       # everything the configured marketplaces offer
 codex plugin marketplace list
 codex plugin marketplace upgrade        # refresh git marketplace snapshots
-codex plugin remove ship@dimonb-skills
+codex plugin remove shipit@dimonb-skills
 codex plugin marketplace remove dimonb-skills
 ```
+
+## Upgrading from `ship`
+
+`shipit` was called `ship` until Claude Code gained a built-in `/ship` skill of its own, and a
+bare `/ship` became ambiguous. The marketplace no longer offers `ship`, so an install of it does
+not update to `shipit` by itself: remove the old plugin and add the new one.
+
+```bash
+claude plugin uninstall ship@dimonb-skills && claude plugin install shipit@dimonb-skills
+codex  plugin remove    ship@dimonb-skills && codex  plugin add     shipit@dimonb-skills
+```
+
+A `shipyard` fleet launched before the upgrade keeps running: its mailbox and its `ship-<slot>`
+terminals and worktrees kept their names. A child started before it already runs the old skill,
+and one started after it runs `/shipit` (or `$shipit`).
 
 ## Install from a local clone
 
@@ -77,8 +92,8 @@ Both CLIs accept a path, which is the quickest way to try a change before pushin
 
 ```bash
 git clone https://github.com/dimonb/skills && cd skills
-claude plugin marketplace add .   &&  claude plugin install ship@dimonb-skills
-codex  plugin marketplace add .   &&  codex  plugin add     ship@dimonb-skills
+claude plugin marketplace add .   &&  claude plugin install shipit@dimonb-skills
+codex  plugin marketplace add .   &&  codex  plugin add     shipit@dimonb-skills
 ```
 
 ---
@@ -90,18 +105,18 @@ Codex uses `$skill`. One line starts the workflow, and the details live in the p
 README, which travels with the install.
 
 ```
-/ship "add a typing indicator"     one change, end to end: issue, implementation, its own
+/shipit "add a typing indicator"   one change, end to end: issue, implementation, its own
                                    review passes, then hand-off or merge
-/ship #42                          start from, or continue, an existing issue
-/ship pr 108   ·   /ship !108      pick up an existing pull request / merge request
+/shipit #42                        start from, or continue, an existing issue
+/shipit pr 108  ·  /shipit !108    pick up an existing pull request / merge request
 
 /shipyard 108 104                  the same, several changes at once — one terminal and one
                                    worktree each, supervised, questions carried back to you
 /shipyard "add X to Y"             a brand-new change from an idea
-/shipyard 108 no-merge             extra ship flags pass through verbatim
+/shipyard 108 no-merge             extra shipit flags pass through verbatim
 ```
 
-Use the same arguments as `$ship` and `$shipyard` in Codex. A shipyard child matches the
+Use the same arguments as `$shipit` and `$shipyard` in Codex. A shipyard child matches the
 runtime that invoked it: Codex launches Codex, while Claude Code launches Claude Code.
 
 `council` is driven by its script rather than by a single argument, because a room outlives
@@ -115,10 +130,10 @@ council.sh decide                  # write the decision record and close the roo
 
 Two things worth knowing before the first run:
 
-* **`ship` and `shipyard` run from the main worktree of a git repository**, with the CLI for
-  your forge already authenticated (`gh` or `glab`). `ship` then discovers the rest — forge,
+* **`shipit` and `shipyard` run from the main worktree of a git repository**, with the CLI for
+  your forge already authenticated (`gh` or `glab`). `shipit` then discovers the rest — forge,
   default branch, branch naming, check commands, merge policy — from the repo itself.
-* **`shipyard` launches `ship` and nothing else**, so `ship` has to be installed too. Claude
+* **`shipyard` launches `shipit` and nothing else**, so `shipit` has to be installed too. Claude
   Code resolves that itself; in Codex, install it yourself.
 
 To confirm an install took, `claude plugin details <plugin>@dimonb-skills` lists the skills

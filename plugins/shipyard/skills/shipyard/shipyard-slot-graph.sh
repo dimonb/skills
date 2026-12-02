@@ -4,7 +4,7 @@
 # verdict and its in-flight count from this graph (FLOW-03).
 #
 # WHY flow_phase (authority) AND NOT flow_run (drive). shipyard launches an AUTONOMOUS child
-# (`/ship #N`) and then MONITORS it — it does not step-drive it. Its per-slot supervision is a
+# (`/shipit #N`) and then MONITORS it — it does not step-drive it. Its per-slot supervision is a
 # periodic, non-blocking snapshot that reads facts (a PR/MR number, the forge state, the ship
 # stage, whether the terminal is still up) and decides "which phase is this slot in / is it
 # terminal". That is an AUTHORITY READ, exactly council's situation (#98/#99) — so this graph is

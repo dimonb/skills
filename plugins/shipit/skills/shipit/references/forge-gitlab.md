@@ -1,4 +1,4 @@
-# forge-gitlab — GitLab mechanics for `ship`
+# forge-gitlab — GitLab mechanics for `shipit`
 
 Read this file **only** when §2.1 of `SKILL.md` detected a GitLab remote. It holds the CLI
 mechanics and the GitLab-specific traps; the pipeline, the review engine and the guardrails
@@ -232,7 +232,7 @@ glab api --method POST "projects/$PROJECT/merge_requests/IID/notes" \
   -f "body=$(cat "$BODY")"
 
 # every discussion, flattened: who opened it, resolvable, resolved. Drops system notes and
-# ship's own records only — a note from $ME whose first line is a ship marker (core §5.9, §8).
+# shipit's own records only — a note from $ME whose first line is a `ship-review` marker (core §5.9, §8).
 # A note from $ME WITHOUT one is a person's input and stays: authorship alone never drops it.
 glab api --paginate "projects/$PROJECT/merge_requests/IID/discussions?per_page=100" \
   | jq -r --arg me "$ME" '
@@ -275,7 +275,7 @@ unverified head gets merged.
 
 ## 9. GitLab gotchas that have each cost real time
 
-- **GitLab forbids self-approval, and ship never needs an approval.** `glab mr approve` is
+- **GitLab forbids self-approval, and shipit never needs an approval.** `glab mr approve` is
   never called. A clean self-review on the current head is the gate (core §10). If the
   *project* enforces approvals server-side, report it and ask for one — never work around it.
 - **`glab api` has no `--jq` on 1.90** (§3). A command that looks right and returns raw JSON

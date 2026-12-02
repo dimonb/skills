@@ -165,13 +165,13 @@ render() { # <pair> — the exact knobs the named caller sets for that kind
                        ADP_PROMPT="Follow this protocol literally. Begin."
                        adp_cmd agy ) ;;
     shipyard-claude) ( ADP_APPROVAL=full ADP_NAME=ship-42 ADP_PROTOCOL=$PROTO \
-                       ADP_PROMPT='/ship #42'
+                       ADP_PROMPT='/shipit #42'
                        adp_cmd claude ) ;;
     shipyard-codex)  ( ADP_APPROVAL=full ADP_CWD="$FX/work tree" \
-                       ADP_PROMPT="Read and follow the supervisor protocol at $PROTO. Then invoke \$ship #42 and stay inside that workflow until its stopping condition."
+                       ADP_PROMPT="Read and follow the supervisor protocol at $PROTO. Then invoke \$shipit #42 and stay inside that workflow until its stopping condition."
                        adp_cmd codex ) ;;
     shipyard-agy)    ( ADP_APPROVAL=full ADP_CWD="$FX/work tree" ADP_PROTOCOL=$PROTO \
-                       ADP_PROMPT='/ship #42'
+                       ADP_PROMPT='/shipit #42'
                        adp_cmd agy ) ;;
   esac
 }
@@ -239,16 +239,16 @@ for phrase in "--dangerously-skip-permissions" "file-access prompt" "always" "as
 done
 case "$agy_note" in *council*) ok "the agy note names no caller (rule zero)" yes no ;;
                     *)         ok "the agy note names no caller (rule zero)" yes yes ;; esac
-ok "claude invokes a skill with a slash" '/ship'     "$(adp_skill_ref claude ship)"
-ok "codex invokes a skill with a dollar" '$ship'     "$(adp_skill_ref codex ship)"
+ok "claude invokes a skill with a slash" '/shipit'     "$(adp_skill_ref claude shipit)"
+ok "codex invokes a skill with a dollar" '$shipit'     "$(adp_skill_ref codex shipit)"
 ok "claude, the other skill"             '/shipyard' "$(adp_skill_ref claude shipyard)"
 ok "codex, the other skill"              '$shipyard' "$(adp_skill_ref codex shipyard)"
 # agy's slash form is from a capture (see adp_skill_ref). A kind with no established syntax still
 # gets rc 1 and no output: a plausible guess would produce a child that starts fine and then does
 # nothing anyone asked for.
-ok "agy invokes a skill with a slash"        '/ship' "$(adp_skill_ref agy ship)"
-ok "an unknown kind has no syntax (rc)"      1  "$(adp_skill_ref stub ship >/dev/null 2>&1; echo $?)"
-ok "an unknown kind has no syntax (out)"     "" "$(adp_skill_ref stub ship 2>/dev/null)"
+ok "agy invokes a skill with a slash"        '/shipit' "$(adp_skill_ref agy shipit)"
+ok "an unknown kind has no syntax (rc)"      1  "$(adp_skill_ref stub shipit >/dev/null 2>&1; echo $?)"
+ok "an unknown kind has no syntax (out)"     "" "$(adp_skill_ref stub shipit 2>/dev/null)"
 
 env_kind() { ( unset CODEX_SESSION_ID CODEX_THREAD_ID CLAUDECODE CLAUDE_CODE_SESSION_ID
                [ -n "${1:-}" ] && export "$1=set"
@@ -291,7 +291,7 @@ for k in \$(adp_kinds); do
     adp_cmd "\$k" >/dev/null || { echo "adp_cmd \$k failed"; exit 1; }
   adp_protocol_mode "\$k" >/dev/null || { echo "adp_protocol_mode \$k failed"; exit 1; }
 done
-adp_known claude && adp_skill_ref claude ship >/dev/null && adp_parent_kind >/dev/null || exit 1
+adp_known claude && adp_skill_ref claude shipit >/dev/null && adp_parent_kind >/dev/null || exit 1
 adp_notes codex peer >/dev/null || exit 1
 echo FLOOR-OK
 PROBE

@@ -1,32 +1,32 @@
 ---
 name: shipyard
-description: "shipyard: run the repo's ship skill in background terminals (agterm sessions when available, tmux windows otherwise) and supervise them. Use when changes should each be driven end to end by a background agent matching the parent runtime (Codex launches Codex; Claude launches Claude; SHIPYARD_AGENT=agy launches Antigravity's agy), with status and escalation monitoring. Requires a ship skill in the repo; it launches nothing else."
+description: "shipyard: run the repo's shipit skill in background terminals (agterm sessions when available, tmux windows otherwise) and supervise them. Use when changes should each be driven end to end by a background agent matching the parent runtime (Codex launches Codex; Claude launches Claude; SHIPYARD_AGENT=agy launches Antigravity's agy), with status and escalation monitoring. Requires a shipit skill in the repo; it launches nothing else."
 ---
 
-# shipyard: run ship in background terminals, monitor it, answer its escalations
+# shipyard: run shipit in background terminals, monitor it, answer its escalations
 
 A shipyard is where many ships are built at once. This skill runs the repo's own
-**ship** skill on your work, one change at a time in parallel: every change gets its
+**shipit** skill on your work, one change at a time in parallel: every change gets its
 own terminal and its own git worktree, a background monitor posts a markdown status table
 every 10 minutes and stops itself once everything is merged/closed, and — because
 there is no human inside a child terminal — the child escalates every question and
 every architectural decision **up to this session**, waits for your answer, and only
 then acts on it.
 
-**`shipyard` launches exactly one thing: the ship skill.** It is not a pipeline of its own and it
-knows nothing about the stages - `$ship` in Codex or `/ship` in Claude and agy owns all of them and takes a free-text idea, a
+**`shipyard` launches exactly one thing: the shipit skill.** It is not a pipeline of its own and it
+knows nothing about the stages - `$shipit` in Codex or `/shipit` in Claude and agy owns all of them and takes a free-text idea, a
 `#N` issue, or an MR/PR number as its argument. `shipyard` only starts it, watches it, and
 carries its questions to you. The repo must provide that skill; if it does not, `shipyard`
 has nothing to run. In Claude Code that dependency is declared in this plugin's manifest
-(`"dependencies": ["ship"]`), so the CLI resolves it; Codex has no equivalent field, so
+(`"dependencies": ["shipit"]`), so the CLI resolves it; Codex has no equivalent field, so
 there the requirement lives in prose only.
 
 Skill arguments (use `$shipyard` in Codex and `/shipyard` in Claude):
 * `shipyard 108 104` - continue existing MRs/PRs by number;
 * `shipyard "#42"` - start from an existing issue;
-* `shipyard "add X to Y"` - a brand-new change from a free-text idea, handed to ship as-is;
-* `shipyard 108 no-merge` - extra ship flags (`no-merge`, `merge`, `effort <level>`) go through verbatim:
-  they are your words to ship, and shipyard adds none of its own;
+* `shipyard "add X to Y"` - a brand-new change from a free-text idea, handed to shipit as-is;
+* `shipyard 108 no-merge` - extra shipit flags (`no-merge`, `merge`, `effort <level>`) go through verbatim:
+  they are your words to shipit, and shipyard adds none of its own;
 * `shipyard` - no arguments: monitor-only over the ship terminals that already exist (Step 0).
 
 Run it from the **main worktree** of a git repo.
@@ -133,11 +133,11 @@ purpose, each from a capture of agy 1.2.13 rather than by analogy with the other
 
 * **Launch.** A pre-created worktree (as for Codex) and a `cd` into it, because agy has no
   working-directory flag; `--dangerously-skip-permissions`, its only unattended mode; and the goal
-  `/ship <target>` with the protocol's TEXT fused into the same `-i` argument, because agy has no
+  `/shipit <target>` with the protocol's TEXT fused into the same `-i` argument, because agy has no
   system-prompt flag. No `--effort`, as for Codex.
-* **The `ship` skill must be where agy looks**: `<repo>/.agents/skills/ship/`,
-  `~/.gemini/antigravity-cli/skills/ship/` or `~/.gemini/skills/ship/`. The launch refuses when none
-  holds a `SKILL.md`. In `-i`, agy's client does not expand `/ship` itself; the agent resolves it
+* **The `shipit` skill must be where agy looks**: `<repo>/.agents/skills/shipit/`,
+  `~/.gemini/antigravity-cli/skills/shipit/` or `~/.gemini/skills/shipit/`. The launch refuses when none
+  holds a `SKILL.md`. In `-i`, agy's client does not expand `/shipit` itself; the agent resolves it
   by reading that `SKILL.md`, which it did in the captures.
 * **Trust prompt — needs you once per child.** agy asks whether to trust every directory it has
   not seen, by exact path, and every child worktree is new. The flag does not answer it and
@@ -150,7 +150,7 @@ purpose, each from a capture of agy 1.2.13 rather than by analogy with the other
   pane fallback is not used either.
 * **Stall classifier: no capacity-banner exemption.** `adp_wait_anchored agy` is no — no agy pane
   with a banner has been captured — so a motionless agy child falls through to the stall clock.
-  `finished` and `needs you` still apply; they come from ship's state, not the pane.
+  `finished` and `needs you` still apply; they come from shipit's state, not the pane.
 * **`shipyard-tell.sh`: never confirms.** agy's footer reads `esc to cancel` mid-turn and in an
   open slash menu alike, and it renders no queued hint, so a send always ends `unconfirmed` (exit
   6) with a line saying why. Look at the pane instead.
@@ -191,10 +191,10 @@ started from inside an agterm session captures those and hands them to every pro
 ever spawns, so a child's status hook would report against whichever session happened to
 start tmux.
 
-**Review depth, battery size and reasoning effort are ship's decisions, not shipyard's.** The
-launcher does not know what a change is; ship does, once its discovery step has run, and it sizes
+**Review depth, battery size and reasoning effort are shipit's decisions, not shipyard's.** The
+launcher does not know what a change is; shipit does, once its discovery step has run, and it sizes
 its own effort and its own review battery from the substance of the diff. So a Claude child is
-launched with **no `--effort` flag** — the runtime's default applies and ship chooses for itself —
+launched with **no `--effort` flag** — the runtime's default applies and shipit chooses for itself —
 and nothing in this skill sets, defaults or recommends a level. It used to be `--effort max` for
 every child, which was the launcher deciding, for every change, that the child should think at
 maximum on every step.
@@ -206,14 +206,14 @@ nothing more. It is read at launch, printed on the launch line as `effort: <leve
 means no flag, and says so on stderr. A Codex or agy child gets no `--effort` from shipyard at all, so
 with the override set the line reads `effort: runtime default (ship decides;
 SHIPYARD_EFFORT=<level> is not passed to a codex child)` rather than recording a level the child
-was never given. Ship flags you type (`effort <level>` among them) go through verbatim because
+was never given. Shipit flags you type (`effort <level>` among them) go through verbatim because
 they are your words, not shipyard's.
 
 ## A slot
 
 A **slot** is the key of a terminal + worktree. For an existing MR/PR/issue it is the
 number (`108`, `!108`, `#42`, or a URL — all collapse to the number, and the `#`/`pr`
-marker is preserved because a bare number is ambiguous to a GitHub-native `/ship`). For
+marker is preserved because a bare number is ambiguous to a GitHub-native `/shipit`). For
 a new change from free text it is a slug of that text, cut to 28 chars (Cyrillic
 collapses away, so the slug can end up short — that is fine, it is only a name). A
 duplicate numeric slot is refused (two Claudes in one worktree collide); a duplicate
@@ -221,14 +221,14 @@ text slot gets a `-2` suffix.
 
 ## Step 0. `/shipyard` with no arguments — supervise what is already running
 
-Ship has no "inbox" (work comes from a human, not from the forge), so the no-argument
+Shipit has no "inbox" (work comes from a human, not from the forge), so the no-argument
 mode launches nothing: `bash <SKILL>/shipyard-report.sh` with no arguments finds every
 `ship-*` terminal in the container by itself. Then go to Step 2 (same monitor, no slot
 list in the command).
 
 **It is not read-only, and this section used to say it was.** Discovery mode reaches the same
 per-slot code a named run does, teardown included (Step 6). Discovery mode lists every slot with a
-live terminal, **and every worktree whose ship stage is terminal (`done` or `ready-to-merge`) and
+live terminal, **and every worktree whose shipit stage is terminal (`done` or `ready-to-merge`) and
 whose terminal is gone** — the shape a finished child leaves now that it closes its own terminal
 (#355). Those are torn down exactly as a named run would, and while one waits for its next merged
 tick the run counts it in flight, so the loop does not stop before it. A worktree in any other
@@ -249,7 +249,7 @@ consume any notice raised since its last one.
 For each target in the arguments:
 
 ```bash
-bash <SKILL>/shipyard-launch.sh <number | "#42" | "idea text"> [ship flags...]
+bash <SKILL>/shipyard-launch.sh <number | "#42" | "idea text"> [shipit flags...]
 ```
 
 The script checks we are in a git repo and not in `$HOME`, computes the slot, writes the
@@ -329,18 +329,18 @@ What it launches:
 ```bash
 # From a Codex parent:
 codex --approve-for-me -C .claude/worktrees/ship-<slot> \
-  'Read <protocol>; then invoke $ship <target> [flags]'
+  'Read <protocol>; then invoke $shipit <target> [flags]'
 
-# From a Claude parent (no --effort: that is ship's to choose; `--effort <level>` appears
+# From a Claude parent (no --effort: that is shipit's to choose; `--effort <level>` appears
 # only when SHIPYARD_EFFORT names one):
 claude -w ship-<slot> -n ship-<slot> --permission-mode auto \
   --remote-control ship-<slot> --append-system-prompt "$(cat <mailbox>/protocol-<slot>.md)" \
-  '/ship <target> [flags]'
+  '/shipit <target> [flags]'
 
 # SHIPYARD_AGENT=agy (never auto): no -C flag, so a cd; the protocol text rides in the goal.
 cd .claude/worktrees/ship-<slot> || exit 1
 agy --dangerously-skip-permissions \
-  -i '/ship <target> [flags]
+  -i '/shipit <target> [flags]
 
 '"$(cat <mailbox>/protocol-<slot>.md)"
 ```
@@ -351,7 +351,7 @@ someone notices, so Codex uses `--approve-for-me`, Claude uses
 `--permission-mode auto` and agy `--dangerously-skip-permissions` (its only unattended mode, and
 it approves everything — agy has no reviewer between the agent and the tool). The child works in a worktree of the repo
 and pushes to the forge with no human in its terminal. What makes that acceptable is the
-pairing — `/ship` escalates anything risky or irreversible rather than deciding, and the
+pairing — `/shipit` escalates anything risky or irreversible rather than deciding, and the
 parent watcher is the human it escalates to. Launching children and then not reading their
 escalations removes the only judgement in the loop. Say this out loud to anyone you set this
 up for; it is the one property of the skill that is not recoverable after the fact.
@@ -448,9 +448,9 @@ so do not plan on driving it from here.
   A slot relaunched after its own PR merged — a Step 5 recovery included — reads its old PR that
   way too unless its state file carries the number, and stays in flight rather than finished.
   The stage column gets no such fallback: no forge knows whether a child is at `apply` or
-  `impl-review`, so a `—` there means the child has not recorded a stage, and `ship` §2.8 is
+  `impl-review`, so a `—` there means the child has not recorded a stage, and `shipit` §2.8 is
   what makes it do so;
-* `MR state / stage` — forge state plus ship's own pipeline stage;
+* `MR state / stage` — forge state plus shipit's own pipeline stage;
 * `esc` — open escalations for that slot, and the full escalation block is appended
   under the table. `❓ N` beside or instead of the count is N of the slot's mailbox records that
   cannot be read at all — a truncated or non-JSON file. It is not a pending question (nothing can be
@@ -459,7 +459,7 @@ so do not plan on driving it from here.
   or remove it (#197);
 * on agterm, it also repaints each child's sidebar glyph (its completed/active verdict comes
   from the declared slot graph — see below);
-* **and it TEARS DOWN a slot that is finished** — merged on consecutive ticks, ship's stage
+* **and it TEARS DOWN a slot that is finished** — merged on consecutive ticks, shipit's stage
   terminal, its terminal already gone (a finished child closes its own), and clear through
   `shipyard-down.sh`'s own content gate. That removes the worktree, so arming this loop arms that.
   A live terminal is never torn down by it: a finished slot whose terminal is still up is named in
@@ -496,7 +496,7 @@ about ten minutes only at that knob's default with a small fleet. Do not re-deri
 a number written here — if you set the knob, or run many slots, the tick grows by the knob's value
 per live slot, and you shorten the `sleep` yourself if the cadence matters.
 
-`--only-changed` is what makes this monitor liveable. Ship spends much of its life parked
+`--only-changed` is what makes this monitor liveable. Shipit spends much of its life parked
 in `⏸ idle/wait` on a pipeline or a self-review round, so without it the loop emits the
 same table every 10 minutes for hours and the real events drown in it. With it the tick
 is silent until the MR state, the pipeline stage, the escalation count, the MR number, the
@@ -573,8 +573,8 @@ column and its own block, and is exempt from the stall clock:
 | `session` column | what it means | what to do |
 |---|---|---|
 | `⏳ rate-limited` / `⏳ overloaded` | the client announced a capacity wait, and has said nothing since | nothing — it resumes itself |
-| `✅ finished` | the slot graph says the change is concluded **and** ship's stage agrees | once merged, the child closes its own terminal; if it is still up after the merge, `🏁 FINISHED` names it for you to tear down. Before the merge: review and merge, or tell it what to change — unless the row adds `(no agent)`: then recover it before asking for changes (below) |
-| `🙋 needs you` | ship's stage is `needs-human`: it stopped on blockers it will not fix | read its record on the PR/MR and answer it — unless its `Withheld:` line counts a held entry: that is a disclosure hold, and only the human may release it (Step 3) |
+| `✅ finished` | the slot graph says the change is concluded **and** shipit's stage agrees | once merged, the child closes its own terminal; if it is still up after the merge, `🏁 FINISHED` names it for you to tear down. Before the merge: review and merge, or tell it what to change — unless the row adds `(no agent)`: then recover it before asking for changes (below) |
+| `🙋 needs you` | shipit's stage is `needs-human`: it stopped on blockers it will not fix | read its record on the PR/MR and answer it — unless its `Withheld:` line counts a held entry: that is a disclosure hold, and only the human may release it (Step 3) |
 
 **None of those is ever a compaction trigger**, and each block says so. What is left — idle,
 nothing asked of it, announcing no reason, at no stage that waits by design — is genuinely
@@ -757,32 +757,32 @@ nothing, or fold it into one short sentence when the user asks. `⏸ idle/wait` 
 or `archive` (work in progress, or CI still green-lighting the head) is a normal resting
 state of a healthy ship session, not news.
 
-**Know which stages can resolve themselves and which cannot.** `/ship` is **self-driven**:
+**Know which stages can resolve themselves and which cannot.** `/shipit` is **self-driven**:
 it runs every review pass itself, as subagents, so a review stage is WORK, not a wait —
 nothing external needs launching, ever.
 
-**Do not trust this paragraph for the state names.** The bundled `/ship` uses
+**Do not trust this paragraph for the state names.** The bundled `/shipit` uses
 `need-issue`, `issue-ready`, `spec-review`, `apply`, `impl-review`, `archive`,
 `ready-to-merge`, `needs-human`, `done` — with the spec-review and archive stages skipped in
-a repo that keeps no spec artifact. But a repo may carry its own `/ship`, and this file is a
-copy of nothing: **read the state enum in the `/ship` you are actually running.**
+a repo that keeps no spec artifact. But a repo may carry its own `/shipit`, and this file is a
+copy of nothing: **read the state enum in the `/shipit` you are actually running.**
 
-`ready-to-merge` resolves itself only where repo policy lets ship merge; where it does not,
+`ready-to-merge` resolves itself only where repo policy lets shipit merge; where it does not,
 a child parked there is finished and waiting for the human. `needs-human` never resolves
 itself anywhere. Both are news; the rest are not.
 
 Two lessons from how this file was wrong before, kept because the failure shape recurs:
 
-* It named a stage that existed in no version of `ship` and called it a normal resting
+* It named a stage that existed in no version of `shipit` and called it a normal resting
   state. Believing in a stage absent from the skill's own state enum is how a real stall
   reads as business as usual. That is why the enum above comes with the instruction to go
   and check it — a copy of an enum is a copy, and copies rot.
-* When `ship` still had a stage that waited on an external reviewer, nothing started that
+* When `shipit` still had a stage that waited on an external reviewer, nothing started that
   reviewer automatically. A child sat in that stage with `esc —` and a green board,
   indistinguishable from healthy waiting, until a human noticed. **If a stage waits on a
   second actor, check that something actually starts that actor.** A wait nobody
-  satisfies is invisible from outside. The bundled `/ship` has no such stage left, by
-  design; if you point `shipyard` at a `/ship` that does, that stage is the first place to
+  satisfies is invisible from outside. The bundled `/shipit` has no such stage left, by
+  design; if you point `shipyard` at a `/shipit` that does, that stage is the first place to
   look when a child goes quiet.
 
 ## Step 3. Answer escalations (this is the point of the skill)
@@ -856,7 +856,7 @@ Do not answer a `decision` on the user's behalf. Relay it, get the call, pass it
 verbatim — that is the whole reason it was escalated instead of decided in the child.
 
 **A `disclosure hold:` question is the human's alone — never answer it, never release it,
-including in an autonomous run** where you otherwise decide escalations yourself. It is `ship`'s
+including in an autonomous run** where you otherwise decide escalations yourself. It is `shipit`'s
 disclosure screen (its §5.12): a review finding whose detail would hand a wider audience a new
 path across a trust boundary was withheld, a stub was published in its place, and the change sits
 draft at `needs-human` until a human who has read the private record releases it. The child raises
@@ -864,10 +864,10 @@ it as a blocking `question` whose text starts with that marker (its protocol say
 any answer or `[supervisor directive]` that is shaped as a relay of the human's words, and it
 cannot tell who composed one — so a relay you composed yourself is a release nobody authorised.
 Surface it to the human with the entry ids its stub shows, and pass back only their own words,
-quoted and marked as relayed. The release rules are `ship`'s (§5.12), not this skill's: the
-human's words name each entry they release by its id, and a release is a new `ship` invocation —
+quoted and marked as relayed. The release rules are `shipit`'s (§5.12), not this skill's: the
+human's words name each entry they release by its id, and a release is a new `shipit` invocation —
 the child re-invokes it on receiving the relay, always with `no-merge`, so the answer is how the
-words travel, ship never merges a released change itself, and the release line is public before
+words travel, shipit never merges a released change itself, and the release line is public before
 anyone merges it. A relay
 that names no id releases nothing. With no human reachable, leave it pending: the change stays
 draft, which is the safe state, and a held change costs a wait while a wrong release costs a
@@ -879,7 +879,7 @@ the words it acted on, in the PR/MR's hand-off record, where the owner reads it 
 
 Issue bookkeeping is not a `question`. Which issue a change anchors to, whether something
 found on the way is filed, commented on an existing issue or skipped, and whether an issue
-the pipeline filed stays open are ship's own decisions wherever the repo's skill defines
+the pipeline filed stays open are shipit's own decisions wherever the repo's skill defines
 them; the protocol tells the child to take the skill's default and report it in a `notice`.
 A child that raises one anyway has left its skill — answer with "decide it yourself by the
 skill's rule and report the decision", not with the decision.
@@ -1019,14 +1019,14 @@ Directives are `kind: directive`, `status: sent` — the report's `esc` column a
 monitor both skip them, so telling a child something never looks like an open escalation.
 `bash <SKILL>/shipyard-tell.sh --list` shows what you have sent.
 
-### When a merge changes the ship skill, tell every running child
+### When a merge changes the shipit skill, tell every running child
 
-A child's worktree is branched from the base branch at launch, and a child that loads `ship` from
-its worktree follows that copy for its whole run. A change to the ship skill that merges afterwards — its
+A child's worktree is branched from the base branch at launch, and a child that loads `shipit` from
+its worktree follows that copy for its whole run. A change to the shipit skill that merges afterwards — its
 `SKILL.md` or a reference file it reads — never reaches it on its own: the child runs the old rule
 to the end, and nothing on its screen or in its state file shows that it is doing so.
 
-So **whenever a merge you see changes the ship skill, send every running child one directive**
+So **whenever a merge you see changes the shipit skill, send every running child one directive**
 through `shipyard-tell.sh`, and send it **before that child reaches the stage the changed section
 governs**. In practice that means as soon as you see the merge, not at the next convenient tick:
 the report's stage column says where each child is, and a child already inside that stage gets
@@ -1041,12 +1041,12 @@ the directive at once, so it applies the rule from the next point it can. The di
 
 Every running child is the recipient, including one you think will never reach that stage — a
 fix round or a re-entry can take it there, and a directive it does not need costs it one line.
-A child launched after the merge needs none when it loads `ship` from its worktree, which already
-carries the new text. One that resolves `ship` from a user-level install instead — an `agy` child
+A child launched after the merge needs none when it loads `shipit` from its worktree, which already
+carries the new text. One that resolves `shipit` from a user-level install instead — an `agy` child
 in a repo without its own copy (*An `agy` child*, above) — runs whatever that install holds, so it
 gets the directive whenever it was launched.
 
-Measured: a slot launched twelve minutes before a change to ship's deferral rule merged ran the old
+Measured: a slot launched twelve minutes before a change to shipit's deferral rule merged ran the old
 rule to the end and filed two issues, one of which the new rule would have sent mostly to a Known
 limits entry instead.
 
@@ -1433,15 +1433,15 @@ MERGE (or close) is the only teardown signal. Never tear a slot down early: a ch
 re-wakes itself and continues after long idle pauses, and the worktree goes with it.
 
 **A finished slot now tears itself down, and the report is what does it.** Once a slot's PR/MR
-has read `merged` on two consecutive ticks (`SHIPYARD_AUTODOWN_TICKS`), ship's own stage is
+has read `merged` on two consecutive ticks (`SHIPYARD_AUTODOWN_TICKS`), shipit's own stage is
 terminal (`done` or `ready-to-merge`), and its terminal is gone and the backend corroborates
 that, the report calls `shipyard-down.sh <slot>` for you. **A slot whose terminal is still up is
 never torn down automatically**, whatever its screen shows: no screen read here is one this path
 may act on yet (#156).
 
 **So the child closes its own terminal (#355).** The launcher's protocol tells every child that,
-once ship has recorded `done` and its last notice is sent, its final act is
-`bash <SKILL>/shipyard-finish.sh`. That script refuses unless ship's state file in the child's
+once shipit has recorded `done` and its last notice is sent, its final act is
+`bash <SKILL>/shipyard-finish.sh`. That script refuses unless shipit's state file in the child's
 worktree reads `done` and the terminal it would close is the one it runs in (`AGTERM_SESSION_ID`,
 or the tmux pane's window). It writes its closing notice before the close, in the same process,
 so the child's last record cannot race the terminal going away, and it closes through the driver,
@@ -1462,7 +1462,7 @@ leave it if it is mid-turn, since it may be acting on the merge it has just seen
 open escalation is still listed there, but with the records that hold it and no command: answering
 them comes first. It is listed rather than left out so that a record the escalation block cannot
 show does not quietly keep the slot off the screen.
-`SHIPYARD_AUTODOWN=0` turns this block off with the rest of the automatic teardown. ship also
+`SHIPYARD_AUTODOWN=0` turns this block off with the rest of the automatic teardown. shipit also
 records `done` for a PR/MR closed without merging, and the child closes its terminal then too; that
 slot is never torn down for you (it is not `merged`) and stays a `⛔ no terminal` row for a person.
 A parseable `notice` never holds a teardown — it owes nobody an answer — so the child's own
@@ -1559,18 +1559,18 @@ starts a fresh watcher for its own parent session.
 | MR | `!<number>` once the MR/PR exists |
 | term | tmux window index, or the agterm session-id prefix |
 | session | ▶️ running / ⏸ idle-wait (snapshot diff) / ⛔ no terminal — or, when a motionless slot's reason is known, `⏳ rate-limited`, `⏳ overloaded`, `✅ finished` or `🙋 needs you` (Step 2). `🧹 torn down` means this tick removed the slot's worktree, whose terminal was already gone (Step 6) — it is the report's own act, not something the child did to itself. `❔ unreadable` means a capture came back empty this tick: no motion verdict, and STALLED does not fire on it; the clock keeps its start across it (a supervision gap still restarts it), and a slot that is unreadable and has not been seen to move for longer than the stall threshold (with no open escalation) raises its own 🛑 UNREADABLE block, which names the backend read as what failed and bypasses `--only-changed` |
-| MR state / stage | forge state (opened/merged/closed) + ship's pipeline stage. A trailing `· completion unreadable` means the slot graph could not answer for this slot — on a Mac, usually no bash >= 5 installed beside `/bin/bash` (the README's Requirements) — so the slot's glyph stays `active` whatever the forge says; the run prints one stderr line naming the cause |
+| MR state / stage | forge state (opened/merged/closed) + shipit's pipeline stage. A trailing `· completion unreadable` means the slot graph could not answer for this slot — on a Mac, usually no bash >= 5 installed beside `/bin/bash` (the README's Requirements) — so the slot's glyph stays `active` whatever the forge says; the run prints one stderr line naming the cause |
 | esc | open escalations for this slot |
 | ctx | child context usage as `<pct>% · <tokens>`, read from its transcript; `⚠️` ≥65%, `🛑` ≥80%. A bare `<pct>%` is the client's own footer figure, used when no transcript was found. Two non-readings, neither meaning healthy: `—` = nothing measurable yet; `❓` = no window this script can defend asserting the figure against, in two forms with different remedies — `❓ <=92% · 185k` is a bound over the sizes it knows — not a ceiling on the truth — fixed by naming the window with `SHIPYARD_CTX_WINDOW`; `❓ 1240k` is past every window it knows, fixed by a new `CTX_WINDOWS` entry (Step 5) |
 | last line | last meaningful line of the screen |
 
-⏸ idle-wait is **normal** for ship: it waits on CI or on a self-review round and re-wakes
+⏸ idle-wait is **normal** for shipit: it waits on CI or on a self-review round and re-wakes
 itself. Never read idle as "it died" — the only completion signal is a merged (or closed)
 MR. A child blocked on an escalation also looks idle — or reads `✅ finished` / `🙋 needs you`
 when its stage says so; either way the `esc` column is what tells you it is waiting on *you*.
 A child at its context ceiling looks idle too, with `esc —`, and so
 does one that simply left its own next instruction unsubmitted in the input box — the `ctx`
-column and the diagnosis order in Step 5 are what separate those three. `/ship` never waits
+column and the diagnosis order in Step 5 are what separate those three. `/shipit` never waits
 for an approval, so a session parked for a long stretch with a green pipeline and no
 escalation is worth a look — though the report now names `needs-human` and `ready-to-merge`
 itself, in the `session` column and in its own block, rather than leaving you to check the
@@ -1579,7 +1579,7 @@ stage (Step 2).
 ## There is no companion reviewer session
 
 This skill once had a twin that ran a separate `/review` session against each push, and the
-two coordinated only through forge state. **That pairing is retired.** `/ship` reviews its
+two coordinated only through forge state. **That pairing is retired.** `/shipit` reviews its
 own work with subagents, so a `shipyard` run needs nothing beside it, and starting a second
 session to review the first does nothing for the pipeline.
 
@@ -1596,7 +1596,7 @@ collide with it.
 
 | file | role |
 |------|------|
-| `shipyard-agent.sh` | agent-runtime adapter over the shared per-kind module: WHICH kinds shipyard admits, its environment propagation and scrub list, the codex and agy worktree, where agy finds `ship`, and the child's bootstrap sentence |
+| `shipyard-agent.sh` | agent-runtime adapter over the shared per-kind module: WHICH kinds shipyard admits, its environment propagation and scrub list, the codex and agy worktree, where agy finds `shipit`, and the child's bootstrap sentence |
 | `agent-adapters.sh` | vendored copy of the shared per-agent-kind adapters (`shared/adapters/agent-adapters.sh`): how a kind is started, how a skill is referenced in it, which kind is running the parent, plus `adp_turn_state`/`adp_delivery_verdict` — the ONE place a client's turn marker is spelled |
 | `shipyard-backend.sh` | the agterm/tmux abstraction — every terminal operation goes through it |
 | `shipyard-lib.sh` | mailbox paths, slot resolution, payload input, the child env preamble |
@@ -1612,24 +1612,25 @@ collide with it.
 | `shipyard-tell.sh` | PARENT side: speak first, into the child's terminal |
 | `shipyard-compact.sh` | compact a child AND put it back to work |
 | `shipyard-down.sh` | teardown after a merge — by hand, and the one the report calls for you |
-| `shipyard-finish.sh` | CHILD side: once ship records `done`, close the child's own terminal (no arguments) |
+| `shipyard-finish.sh` | CHILD side: once shipit records `done`, close the child's own terminal (no arguments) |
 
 ## Reminders
 
-* Do not tear a terminal/worktree down before the MR is actually merged — ship re-wakes
+* Do not tear a terminal/worktree down before the MR is actually merged — shipit re-wakes
   itself and continues after an idle pause (Step 6). The report will do it for you only once the
-  merge, ship's own stage and a corroborated-absent terminal all agree; it never forces, and
+  merge, shipit's own stage and a corroborated-absent terminal all agree; it never forces, and
   what it declines it names. A slot whose terminal is still up is never torn down for you: a
   finished child closes its own (`shipyard-finish.sh`), and one that did not is named in
   `🏁 FINISHED`, whose `shipyard-down.sh <slot>` you run on that tick.
-* A merge that changes the ship skill does not reach a child already running: send every running
+* A merge that changes the shipit skill does not reach a child already running: send every running
   child one directive naming the changed section and what it now requires, before it reaches the
   stage that section governs (Step 4).
 * glab: `OAUTH_TOKEN` must be unset (the scripts do that themselves); the host comes from
   the origin remote.
 * The scripts are runnable by hand from a shell too — nothing here needs the skill runtime
   to be useful.
-* The mailbox directory (`.git/ship-escalations/`) and the slot prefix (`ship-<slot>`) are
-  named after `ship`, not after this skill, and that is deliberate: they are the protocol
-  between a parent watcher and a `/ship` child, so a rename here must not touch them. A
-  live run's mailbox is the one place where renaming would orphan work already in flight.
+* The mailbox directory (`.git/ship-escalations/`) and the slot prefix (`ship-<slot>`) keep the
+  `ship` prefix — the child skill's name before it became `shipit` — and that is deliberate: they
+  are the protocol between a parent watcher and a `/shipit` child, so a rename of either skill
+  must not touch them. A live run's mailbox is the one place where renaming would orphan work
+  already in flight.

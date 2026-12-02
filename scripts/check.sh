@@ -380,13 +380,13 @@ done
 # ------------------------------ 6. no copy of the pipeline state enum in a forge file
 # The core owns the state names. A copy inside a per-forge reference file is exactly the
 # stale-enum failure both source variants of ship warned about, so assert it cannot exist.
-core=plugins/ship/skills/ship/SKILL.md
+core=plugins/shipit/skills/shipit/SKILL.md
 # The reference files, listed through git (so `.gitignore` applies to an untracked scratch file
 # here, as it does to checks 1 and 2) and counted, for the reason checks 1 to 4 now are (#58).
 # A git pathspec's `*` crosses `/`, so this reads a `.md` in a subdirectory of references/ too,
 # which the glob it replaced did not: stricter, deliberately, since a copy of the enum there is the
 # same defect.
-ref_dir=plugins/ship/skills/ship/references
+ref_dir=plugins/shipit/skills/shipit/references
 if [ ! -f "$core" ]; then
   # With no `else`, a moved or renamed core skipped this whole check: the enum-copy, handler and
   # record assertions all stopped existing and the gate stayed green (#58). This repo has renamed

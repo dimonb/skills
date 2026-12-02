@@ -1,9 +1,9 @@
 {
   "name": "shipyard",
   "version": "0.11.0",
-  "description": "Run the repo's ship skill in background terminals, using the same agent runtime as the parent session, with fleet monitoring, escalations, and automatic Codex parent continuity after transient model-capacity stops. Requires the ship skill; it launches nothing else.",
+  "description": "Run the repo's shipit skill in background terminals, using the same agent runtime as the parent session, with fleet monitoring, escalations, and automatic Codex parent continuity after transient model-capacity stops. Requires the shipit skill; it launches nothing else.",
   "dependencies": [
-    "ship"
+    "shipit"
   ],
   "author": {
     "name": "dimonb",
@@ -14,7 +14,7 @@
   "license": "MIT",
   "keywords": [
     "shipyard",
-    "ship",
+    "shipit",
     "fleet",
     "tmux",
     "agterm",
