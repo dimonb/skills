@@ -75,31 +75,27 @@ codex plugin marketplace remove dimonb-skills
 
 `shipit` was called `ship` until Claude Code gained a built-in `/ship` skill of its own, and a
 bare `/ship` became ambiguous. The marketplace no longer offers `ship`, so an install of it does
-not turn into `shipit` by itself. Three steps, in this order:
+not turn into `shipit` by itself.
 
-1. **Refresh the marketplace, add `shipit`, and update `shipyard`** — together, before launching
-   anything new. A `shipyard` older than 0.12.0 still launches every child with `/ship`, whatever
-   else is installed; from 0.12.0 it launches `/shipit` (or `$shipit`).
-2. **Let slots launched before step 1 finish.** Such a child was told to invoke `/ship` (or
-   `$ship`) and invokes it again on a re-wake, a restart or a release. The mailbox and the
-   `ship-<slot>` terminals and worktrees kept their names, so the parent's monitor reads old and
-   new slots alike.
-3. **Then remove `ship`.** Removed earlier, a leftover `/ship` in Claude Code can reach the
-   built-in skill instead of this pipeline.
+**Upgrade while no `shipyard` fleet is running.** A `shipyard` older than 0.12.0 launches its
+children with `/ship` (or `$ship`), and so does an agent session that loaded it before the
+upgrade, until that session restarts. A child launched that way invokes `/ship` again later, and
+once `ship` is removed that name can reach Claude Code's built-in skill instead of this pipeline.
+So let every slot finish first, then:
 
 ```bash
-# 1
 claude plugin marketplace update dimonb-skills
-claude plugin install shipit@dimonb-skills
-claude plugin update shipyard@dimonb-skills
-codex  plugin marketplace upgrade
-codex  plugin add shipit@dimonb-skills
-codex  plugin add shipyard@dimonb-skills      # again, from the refreshed snapshot
-
-# 3, once no slot launched before step 1 is left
+claude plugin install   shipit@dimonb-skills
+claude plugin update    shipyard@dimonb-skills
 claude plugin uninstall ship@dimonb-skills
-codex  plugin remove    ship@dimonb-skills
+
+codex plugin marketplace upgrade
+codex plugin add    shipit@dimonb-skills
+codex plugin remove shipyard@dimonb-skills && codex plugin add shipyard@dimonb-skills
+codex plugin remove ship@dimonb-skills
 ```
+
+Then restart every Claude Code and Codex session, so that each one loads the new plugins.
 
 ## Install from a local clone
 
