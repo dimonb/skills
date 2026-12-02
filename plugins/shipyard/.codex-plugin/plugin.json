@@ -1,6 +1,6 @@
 {
   "name": "shipyard",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Run the repo's shipit skill in background terminals, using the same agent runtime as the parent session, with fleet monitoring, escalations, and automatic Codex parent continuity after transient model-capacity stops. Requires the shipit skill; it launches nothing else.",
   "author": {
     "name": "dimonb",
